@@ -283,66 +283,6 @@ Let's launch the interactive dashboard and have a look at the results:
 metaDMG dashboard --results PRI-TJPGK-CATN-160-162.lca/results/
 ```
 
-
-## Session 5 | Functional profiling
-
-For the functional profiling we will use MMseqs2 with parameters tunned for ancient DNA in combination with the KEGG genes database.
-
-
-```
-conda activate day4
-mmseqs easy-search PRI-TJPGK-CATN-160-162.extended.derep.fq.gz ~/course/data/day4/mmseqs2/kegg_genes-i0.9-c0.8 PRI-TJPGK-CATN-160-162.search.tsv tmp/ --comp-bias-corr 0 --mask 0 -e 1e-20 --exact-kmer-matching 1 --sub-mat PAM30.out -s 3 -k 6 --spaced-kmer-pattern 11011101 --min-length 15 --format-mode 2 -c 0.8 --cov-mode 2 --min-seq-id 0.9
-```
-
-> This will take a while, use the pre-computed results in ~/course/data/day4/results/PRI-TJPGK-CATN-160-162.search.tsv
-
-
-And we will filter the results using xFilter:
-
-```bash
-cp ~/course/data/day4/results/PRI-TJPGK-CATN-160-162.search.tsv .
-
-xFilter --input PRI-TJPGK-CATN-160-162.search.tsv \
-        --prefix PRI-TJPGK-CATN-160-162 \
-        --n-iters 25 \
-        --evalue 1e-20 \
-        --scale 0.9 \
-        --bitscore 60 \
-        --filter depth_evenness \
-        --depth-evenness 1.0 \
-        --threads 5 \
-        --anvio \
-        --mapping-file data/mmseqs2/ko_genes.list 
-```
-
-The results from the filtering can be used with anvi'o to estimate the presence and abundance of metabolic modules in KEGG.
-
-In case you want to test it, let's create an environment and install anvi'o:
-
-```bash
-mamba env create data/envs/anvio.yml 
-conda activate anvio
-pip install https://github.com/merenlab/anvio/releases/download/v8/anvio-8.tar.gz
-```
-
-Let's setup the KEGG data:
-```bash
-anvi-setup-kegg-data
-```
-
-and run the metabolism estimations:
-
-```bash
-anvi-estimate-metabolism \
-    --add-coverage \
-    --enzymes-txt PRI-TJPGK-CATN-160-162_group-abundances-anvio.tsv.gz \
-    --output-modes modules,module_paths,module_steps,hits \
-    -O PRI-TJPGK-CATN-160-162 \
-    --include-kos-not-in-kofam
-```
-
-> More information [here](https://anvio.org/help/7/programs/anvi-estimate-metabolism/)
-
 ## Session 6 | Visualisation
 
 We will open the R scripts in the folder `~/course/data/day4/src` in VS Code and load the `r` extension.

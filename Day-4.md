@@ -6,7 +6,6 @@ In this tutorial, we will replicate some current analyses using the new tools we
 - Map ancient metagenomic reads to a database of reference genomes to understand the sample's composition.
 - Identify specific genomes in the ancient metagenome.
 - Authenticate genomes based on damage patterns.
-- Perform functional profiling of an ancient metagenomic sample.
 
 ## Session 1: Setting the Stage
 

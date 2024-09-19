@@ -27,7 +27,6 @@
   - [DNA authentication](Day-3#ancient-dna-authentication-in-time-series-data)
   - [Euka](Day-3#euka---a-tetrapodic-and-arthropodic-taxa-detection-from-modern-and-ancient-environmental-dna-using-pangenomic-reference-graphs)
   - [Phylogenetic placement](Day-3#phylogenetic-placement-and-pathphynder-analysis)
-  - [Pathphynder](Day-3#7-pathphynder)
   - [Population genomics](Day-3)
 - [Day 4](Day-4)
   - [Session 1](Day-4#session-1-setting-the-stage)

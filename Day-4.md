@@ -22,13 +22,12 @@ ln -s ~/course/data/day4/ data
 Now, activate the environment for today's session:
 
 ```bash
-conda activate day4
+conda activate env4
 ```
 
 Before moving forward, we need to install a missing package:
 
 ```bash
-mamba install bbmap
 pip install tabview
 ```
 
@@ -96,6 +95,7 @@ conda activate mapping
 ```
 
 And let's do the mapping:
+
 ```bash
 bowtie2 -p 5 -k 100 -D 10 -R 2 \
     -N 0 -D 5 -R 1 -L 22 -i S,0,2.50 \
@@ -136,10 +136,9 @@ super sensitive, but ~20X slower (Reduce -L if you want to be more sensitive): <
 Now we have the reads mapped and ready for the next step!
 
 
-## Session 3 | Filtering
+## Session 3 | Reassign, Filtering and LCA
 
-Now is time to remove some noise. As we set `-k 100` for the mapping step, we will have lots of unspecific mappings. Also we will have references with uneven coverage or that the reads are clumped in a few regions. 
-
+Now is time to process the BAM file, filter out references with uneven coverages and estimate taxonomic abundances.
 
 First we will remove duplicates from the BAM files:
 
@@ -149,24 +148,40 @@ And we will use sambamba to remove duplicates. Sambamba has similar heuristics t
 sambamba markdup -r -t 5 -p PRI-TJPGK-CATN-160-162.sorted.bam PRI-TJPGK-CATN-160-162.sorted.rmdup.bam
 ```
 
-And then, we will filter our the noise:
+Then we reassign reads to the reference they belong using an E-M algorithm that takes into account the alignment score. 
 
+
+```bash
+filterBAM reassign \
+    -r data/misc/aegenomics.db.len.map \
+    --bam PRI-TJPGK-CATN-160-162.sorted.rmdup.bam \
+    -t 5 \
+    -i 0 \
+    -m "8G" \
+    -o PRI-TJPGK-CATN-160-162.reassigned.bam \
+    -n 3 \
+    -l 30
 ```
-filterBAM --chunk-size 25 \
-  --bam PRI-TJPGK-CATN-160-162.sorted.rmdup.bam \
-  -N \
-  -r data/misc/aegenomics.db.len.map \
-  -A 92 \
-  -a 94 \
-  -n 100 \
-  -b 0.75 \
-  -B 0.01 \
-  -t 5 \
-  --sort-memory 8G \
-  --include-low-detection \
-  --stats PRI-TJPGK-CATN-160-162.stats.tsv.gz \
-  --stats-filtered PRI-TJPGK-CATN-160-162.stats-filtered.tsv.gz \
-  --bam-filtered PRI-TJPGK-CATN-160-162.filtered.bam
+
+
+Then we run the filtering step, which estimates several metrics for each reference in our BAM file and filters out those that do not meet the defined criteria:
+
+```bash
+filterBAM filter \
+    --bam PRI-TJPGK-CATN-160-162.reassigned.bam \
+    -N \
+    -r data/misc/aegenomics.db.len.map \
+    -A 92 \
+    -a 94 \
+    -n 100 \
+    -b 0.75 \
+    -B 0.01 \
+    -t 5 \
+    --sort-memory 8G \
+    --include-low-detection \
+    --stats PRI-TJPGK-CATN-160-162.stats.tsv.gz \
+    --stats-filtered PRI-TJPGK-CATN-160-162.stats-filtered.tsv.gz \
+    --bam-filtered PRI-TJPGK-CATN-160-162.filtered.bam
 ```
 
 <br/>
@@ -180,6 +195,22 @@ There's a lot going on in this last command. We use <b>-N</b> to sort the filter
 </details>
 
 <br />
+
+Lastly, we perform an LCA analysis using the reads that passed the filtering criteria and estimate the taxonomic abundances:
+
+```bash
+filterBAM lca \
+    --bam PRI-TJPGK-CATN-160-162.filtered.bam \
+    -r data/misc/aegenomics.db.len.map \
+    -m "8G" \
+    -t 5 \
+    --names data/taxonomy/names.dmp \
+    --nodes data/taxonomy/nodes.dmp \
+    --acc2taxid data/taxonomy/acc2taxid.map.gz \
+    --lca-summary PRI-TJPGK-CATN-160-162.lca-summary.tsv.gz \
+    --lca-rank genus \
+    --stats PRI-TJPGK-CATN-160-162.stats-filtered.tsv.gz
+```
 
 
 Let's deactivate the `mapping` environment:
@@ -198,89 +229,85 @@ zcat PRI-TJPGK-CATN-160-162.stats-filtered.tsv.gz \
   | tabview -
 ```
 
-We will explore four different examples to understand the effect of each filter. We will get the references `GCA_002781685.1`, `IMGVR_UViG_3300027782_000260`, `GCA_014380485.1` and one artificial difficult case.
+We will explore four different examples to understand the effect of each filter. We will get the references `GCA_002781685.1`, `IMGVR_UViG_3300027782_000260` and `GCA_014380485.1`.
 
 ```bash
 printf "GCA_002781685.1\nIMGVR_UViG_3300027782_000260\nGCA_014380485.1" > ref-list.txt
 getRPercId --bam PRI-TJPGK-CATN-160-162.sorted.rmdup.bam --reference-list ref-list.txt --threads 5 --sort-memory 8G
 ```
 
+Activate the environment with the necessary tools:
+
+```bash
+conda activate env2
+```
+
 And let's explore the coverage patterns:
 
 ```bash
-/home/antonio/opt/conda/envs/day2/bin/bamcov -w 0 -m GCA_002781685.1.bam 
-/home/antonio/opt/conda/envs/day2/bin/bamcov -w 0 -m GCA_014380485.1.bam
-/home/antonio/opt/conda/envs/day2/bin/bamcov -w 0 -m IMGVR_UViG_3300027782_000260.bam 
-/home/antonio/opt/conda/envs/day2/bin/bamcov -w 0 -m data/misc/example-4.bam
+bamcov -w 0 -m GCA_002781685.1.bam 
+bamcov -w 0 -m GCA_014380485.1.bam
+bamcov -w 0 -m IMGVR_UViG_3300027782_000260.bam 
 ```
+
 
 ## Session 4 | Damage
 
-
 No that we have our set of refined references, is time to authenticate them, this means to look for [damage](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3685887/) patterns. We recently developed a new method that can estimate damage over thousands of taxa (LCA mode), references (local mode) or provide a global estimate (global mode).
 
-We will use the Local mode to have an overview of the potential references that might show damage in the sample. First, we need to create the config file:
-
-```
-metaDMG config --config-file PRI-TJPGK-CATN-160-162.local.yaml \
-  --metaDMG-cpp /usr/local/bin/metaDMG-cpp \
-  --parallel-samples 1 \
-  --cores-per-sample 5 \
-  --output-dir PRI-TJPGK-CATN-160-162.local \
-  --max-position 35 \
-  --min-similarity-score 0.92 \
-  --damage-mode local \
-  PRI-TJPGK-CATN-160-162.filtered.bam
-```
-
-Let's compute:
-```bash 
-metaDMG compute PRI-TJPGK-CATN-160-162.local.yaml
-```
-
-And we will export the results to a CSV:
-
-```bash
-metaDMG convert --add-fit-predictions \
-  --output PRI-TJPGK-CATN-160-162.csv.gz \
-  --results PRI-TJPGK-CATN-160-162.local/results
-```
-
-```bash
-metaDMG dashboard --results PRI-TJPGK-CATN-160-162.local/results/
-```
-
-Optionally, we can also run the LCA mode:
+Let's first activate the needed environment: 
 
 ```bash
 conda activate metaDMG
-metaDMG config --config-file PRI-TJPGK-CATN-160-162.lca.yaml \
-  --custom-database \
-  --names data/taxonomy/names.dmp \
-  --nodes data/taxonomy/nodes.dmp \
-  --acc2tax data/taxonomy/acc2taxid.map.gz \
-  --metaDMG-cpp /usr/local/bin/metaDMG-cpp \
-  --parallel-samples 1 \
-  --cores-per-sample 5 \
-  --output-dir PRI-TJPGK-CATN-160-162.lca \
-  --max-position 35 \
-  --lca-rank '' \
-  --min-similarity-score 0.92 \
-  --damage-mode lca \
-  --weight-type 1 \
-  PRI-TJPGK-CATN-160-162.filtered.bam
 ```
 
-And compute the results:
+We will use the LCA approach which allows retrieving damage estimates for alignments classified to the given taxonomic levels. For this, we first run the integrated Least Common Ancestor algorithm (ngsLCA):
+
 
 ```bash
-metaDMG compute PRI-TJPGK-CATN-160-162.lca.yaml
+ngsDMG lca \
+    --bam PRI-TJPGK-CATN-160-162.filtered.bam \
+    --threads 5 \
+    --names data/taxonomy/names.dmp \
+    --nodes data/taxonomy/nodes.dmp \
+    --acc2tax data/taxonomy/acc2taxid.map.gz \
+    --fix_ncbi 0 \
+    --how_many 35 \
+    --sim_score_low 0.92 \
+    --weight_type 1 \
+    --out_prefix "PRI-TJPGK-CATN-160-162"
 ```
 
-Let's launch the interactive dashboard and have a look at the results:
+Let's rename one of the output files in order to avoid overwriting it in future steps:
+
 ```bash
-metaDMG dashboard --results PRI-TJPGK-CATN-160-162.lca/results/
+mv PRI-TJPGK-CATN-160-162.stat.gz PRI-TJPGK-CATN-160-162.lca.stat.gz
 ```
+
+Next, we run the dfit function which performs numerical optimization of the deamination frequencies based on the mismatch matrix (PRI-TJPGK-CATN-160-162.bdamage.gz) to estimate four parameters: A,q,c,phi. 
+
+```bash 
+ngsDMG dfit PRI-TJPGK-CATN-160-162.bdamage.gz \
+    --names data/taxonomy/names.dmp \
+    --nodes data/taxonomy/nodes.dmp \
+    --showfits 2 \
+    --nopt 5 \
+    --seed 1234 \
+    --out_prefix "PRI-TJPGK-CATN-160-162" \
+    --threads 5
+```
+
+Lastly, we run the aggregate function to obtain some lca statistics through the tree structure: 
+
+```bash
+ngsDMG aggregate \
+    PRI-TJPGK-CATN-160-162.bdamage.gz \
+    --lcastat PRI-TJPGK-CATN-160-162.lca.stat.gz \
+    --names data/taxonomy/names.dmp \
+    --nodes data/taxonomy/nodes.dmp \
+    -o PRI-TJPGK-CATN-160-162
+```
+
 
 ## Session 6 | Visualisation
 

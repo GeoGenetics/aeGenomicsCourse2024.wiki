@@ -216,7 +216,7 @@ Now that we have produced/found out likely ancient dataset for taxa showing dama
 
 Addition of references to reference database
 ```
-conda activate day1
+conda activate env1
 ```
 
 Nuclear and mito genomes can be downloaded from any source here we use [NCBI](https://www.ncbi.nlm.nih.gov/nuccore/NC_001941.1?report=fasta). 
@@ -274,7 +274,7 @@ In this tutorial we will investigate how the ancient bear DNA we retrieved from 
 First, we activate our environment and install some `R` packages using mamba
 ​
 ```
-conda activate day3
+conda activate env3
 mamba install r-tidyverse r-ggrepel
 ```
 ​

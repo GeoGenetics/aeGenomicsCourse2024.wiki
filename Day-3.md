@@ -219,23 +219,21 @@ Addition of references to reference database
 conda activate env1
 ```
 
-Nuclear and mito genomes can be downloaded from any source here we use [NCBI](https://www.ncbi.nlm.nih.gov/nuccore/NC_001941.1?report=fasta). 
+Nuclear and mito genomes can be downloaded from any source here we use [NCBI](https://www.ncbi.nlm.nih.gov/nuccore/MF770243.1?report=fasta). 
 
-Now lets check the accession number/ID in the header of the faasta
+Now lets check the accession number/ID in the header of the fasta
 ```
-head -1 NC_001941.1.fa
+head -1 MF770243.1.fa
 ```
 
 And then check that the accession to taxid matches in the ncbi taxonomy 
 ```
-zgrep NC_001941 ../../../data/shared/taxonomy/acc2taxid.map.gz
+zgrep MF770243 ../../../data/shared/taxonomy/acc2taxid.map.gz
 ```
-Normally these would fit, but for the course here we made a custom taxonomy/database and changed the accession slightly. So let's edit the header to match our taxonomy. 
-
-and change it to NC_001941.1
+Now the third column is the taxid, let's double check on ncbi what species this taxid belongs to [NCBI taxonomy id](https://www.ncbi.nlm.nih.gov/Taxonomy/TaxIdentifier/tax_identifier.cgi). Is this correct? If so, then let's map the reads up against it, but first we build a new small database to map against it. 
 
 ```
-vim NC_001941.1.fa
+
 ```
 bowtie2-build NC_001941.1.fa NC_001941.1.fa
 

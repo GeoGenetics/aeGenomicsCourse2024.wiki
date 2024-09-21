@@ -30,6 +30,7 @@ Simply click on the respective day to access its content:
   - [Data-wrangling](Day-2#data-wrangling)
 - [Day 3](Day-3)
   - [Phylogenetic placement](Day-3#phylogenetic-placement-and-pathphynder-analysis)
+  - [Soybean](Day-3#soybean---abundance-estimation)
 - [Day 4](Day-4)
   - [Session 1](Day-4#session-1-setting-the-stage)
   - [Session 2](Day-4#session-2--extension-dereplication-and-mapping)

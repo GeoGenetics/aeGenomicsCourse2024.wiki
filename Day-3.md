@@ -233,10 +233,7 @@ zgrep MF770243 ../../../data/shared/taxonomy/acc2taxid.map.gz
 Now the third column is the taxid, let's double check on ncbi what species this taxid belongs to [NCBI taxonomy id](https://www.ncbi.nlm.nih.gov/Taxonomy/TaxIdentifier/tax_identifier.cgi). Is this correct? If so, then let's map the reads up against it, but first we build a new small database to map against it. 
 
 ```
-
-```
-bowtie2-build NC_001941.1.fa NC_001941.1.fa
-
+bowtie2-build MF770243.1.fa MF770243.1.fa
 
 ```
 for file in *vs.fq.gz
@@ -258,7 +255,7 @@ samtools depth -a PRI-TJPGK-CATN-224-226.fq.gz.vs.fq.gz.ovis.sort.bam | cut -f3
 ```
 samtools depth -a PRI-TJPGK-CATN-224-226.fq.gz.vs.fq.gz.ovis.sort.bam | cut -f3 | datamash mean 1
 ```
-# if you forget to set the -a option the depth it will be depth per covered base 
+if you forget to set the -a option the depth it will be depth per covered base 
 ```
 samtools depth -a PRI-TJPGK-CATN-224-226.fq.gz.vs.fq.gz.ovis.sort.bam | cut -f3 | datamash mean 1
 ``` 

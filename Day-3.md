@@ -214,7 +214,9 @@ or
 
 Now that we have produced/found out likely ancient dataset for taxa showing damage with mean read length > 35 and also verified a few animal taxa in the profiles we could go back and use the Rscripts for the read length plotting we used yesterday and replace the overall super kingdoms with taxa that would be interesting and or necessary to have further verifications for. 
 
-Addition of references to reference database
+## OBS needs reporting of the finding above and extraction of the reads for depth of coverage and phylo placement.
+
+
 ```
 conda activate env1
 ```
@@ -232,30 +234,33 @@ zgrep MF770243 ../../../data/shared/taxonomy/acc2taxid.map.gz
 ```
 Now the third column is the taxid, let's double check on ncbi what species this taxid belongs to [NCBI taxonomy id](https://www.ncbi.nlm.nih.gov/Taxonomy/TaxIdentifier/tax_identifier.cgi). Is this correct? If so, then let's map the reads up against it, but first we build a new small database to map against it. 
 
+index the genome
 ```
 bowtie2-build MF770243.1.fa MF770243.1.fa
 
+```
+map reads againt it
 ```
 for file in *vs.fq.gz
 do
 bowtie2 -U ../PRI-TJPGK-CATN-224-226.fq.gz.vs.fq.gz -x NC_001941.1.fa --no-unal --threads 5 | samtools view -bS - > PRI-TJPGK-CATN-224-226.fq.gz.vs.fq.gz.ovis.bam 
 done &> ovis_map.log
-```
-before competitive mapping 
-
 
 ```
-samtools depth -a PRI-TJPGK-CATN-224-226.fq.gz.vs.fq.gz.ovis.sort.bam
+Lets check depth of each position
+```
+samtools depth PRI-TJPGK-CATN-224-226.fq.gz.vs.fq.gz.ovis.sort.bam
+```
+we can now cut out the coverage per position
+```
+samtools depth PRI-TJPGK-CATN-224-226.fq.gz.vs.fq.gz.ovis.sort.bam | cut -f3
 ```
 
 ```
-samtools depth -a PRI-TJPGK-CATN-224-226.fq.gz.vs.fq.gz.ovis.sort.bam | cut -f3
+samtools depth PRI-TJPGK-CATN-224-226.fq.gz.vs.fq.gz.ovis.sort.bam | cut -f3 | datamash mean 1
 ```
+if you forget to set the -a option the depth it will be depth per covered base, which is the correct way to report this.
 
-```
-samtools depth -a PRI-TJPGK-CATN-224-226.fq.gz.vs.fq.gz.ovis.sort.bam | cut -f3 | datamash mean 1
-```
-if you forget to set the -a option the depth it will be depth per covered base 
 ```
 samtools depth -a PRI-TJPGK-CATN-224-226.fq.gz.vs.fq.gz.ovis.sort.bam | cut -f3 | datamash mean 1
 ``` 

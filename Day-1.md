@@ -2,7 +2,7 @@
 
 ## If you are using the course virtual webserver
 ```
-conda activate day1
+conda activate env1
 ```
 
 
@@ -177,7 +177,7 @@ samtools view file.trimmed.bam | head
 ## Start by activating your conda environment
 
 ```
-conda activate day2
+conda activate env2
 ```
 Let's check what tools are installed in this environment
 ```
@@ -251,7 +251,7 @@ Given that ancient environmental DNA often involves short (100-50 Bp) to ultra-s
 
 First, activate the environment that has bowtie2 and samtools
 ```
-conda activate day1
+conda activate env1
 ```
 
 Now explore the bowtie2 manual pages, you can quickly see the shortcuts for all options, default settings and 

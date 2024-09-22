@@ -108,7 +108,7 @@ bowtie1 -x bw2index -U file.trimmed.gz -S output.sam
 
 
 ```bash
-##or if we are using bwa
+##or step1 and step2 if we are using bwa
 bwa index reference.fasta.gz
 bwa aln -t 5 reference.fasta.gz file.trimmed.fastq > file.trimmed.sai 
 bwa samse reference.fasta.gz file.trimmed.sai file.trimmed.fastq > file.trimmed.sam

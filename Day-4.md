@@ -159,8 +159,7 @@ filterBAM reassign \
     -i 0 \
     -m "8G" \
     -o PRI-TJPGK-CATN-160-162.reassigned.bam \
-    -n 3 \
-    -l 30
+    -n 3
 ```
 
 
@@ -208,7 +207,6 @@ filterBAM lca \
     --nodes data/taxonomy/nodes.dmp \
     --acc2taxid data/taxonomy/acc2taxid.map.gz \
     --lca-summary PRI-TJPGK-CATN-160-162.lca-summary.tsv.gz \
-    --lca-rank genus \
     --stats PRI-TJPGK-CATN-160-162.stats-filtered.tsv.gz
 ```
 
@@ -293,6 +291,7 @@ ngsDMG dfit PRI-TJPGK-CATN-160-162.bdamage.gz \
     --showfits 2 \
     --nopt 5 \
     --seed 1234 \
+    --nbootstrap 3 \
     --out_prefix "PRI-TJPGK-CATN-160-162" \
     --threads 5
 ```
@@ -308,7 +307,18 @@ ngsDMG aggregate \
     -o PRI-TJPGK-CATN-160-162
 ```
 
+```bash
+conda deactivate metaDMG
+```
 
 ## Session 6 | Visualisation
+
+Let's load the R environment and lunch a r terminal attached to the VSC workspace:
+
+```bash
+conda activate r
+
+radian
+```
 
 We will open the R scripts in the folder `~/course/data/day4/src` in VS Code and load the `r` extension.

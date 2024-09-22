@@ -1,4 +1,5 @@
 # Small data exercise 
+Exercise 1 and 2 are found in slides.
 
 ## If you are using the course virtual webserver
 ```

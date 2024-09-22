@@ -1,7 +1,7 @@
 # Small data exercise 
 Exercise 1 and 2 are found in slides.
 
-The main conclusion from day one exercise is the large group exercise at the bottom of this page. This, however, takes too long to run in a classroom setting. Therefore, all exercises prior to the group exercise are based on two very small (simulated) test files that mimic the characteristics of modern and ancient DNA.
+The main conclusion from day one exercise is the large group exercise at the bottom of this page (starting at Exercise 8). This, however, takes too long to run in a classroom setting. Therefore, all exercises prior to the group exercise are based on two very small (simulated) test files that mimic the characteristics of modern and ancient DNA.
 
 ## If you are using the course virtual webserver
 ```

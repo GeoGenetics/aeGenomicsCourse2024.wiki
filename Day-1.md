@@ -36,6 +36,12 @@ ls ~/course/data/day1/* .
 du -sk ~/course/data/day1/*
 ```
 
+4. Validate that you have copied the data to your folder
+
+```bash
+pwd
+ls -l
+```
 
 ## Exercise 4:
 

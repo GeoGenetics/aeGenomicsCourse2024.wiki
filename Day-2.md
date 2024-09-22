@@ -119,14 +119,15 @@ Then we can loop over the lca output and plot the readlength distribution using 
 for file in *lca.gz
 do
     # Extract the ID from the input filename
-    id=$(basename "$file" .lca.gz)
+    id=$(basename "$file" .aegenomics.db3.filtered.lca.gz)
 
     # Sort and count the unique numbers in the file, skip first line, and append to long_table.csv
-    zcat "$file" | cut -d':' -f9 | sort | uniq -c | sed 1d | awk -v id="$id" '{print id "," $2 "," $1}' >> long_table.csv
+    zcat "$file" | tail -n +3 | cut -f 3 | sort | uniq -c | sed 1d | awk -v id="$id" '{print id "," $2 "," $1}' >> long_table.csv
 
     # Generate a scatterplot of the data using ggplot2
-    Rscript -e "library(ggplot2); data <- read.csv('long_table.csv'); myplot <- ggplot(data, aes(x=Readlength, y=Count)) + geom_point() + facet_wrap(~ID, ncol = 2, scales = 'free_y'); ggsave('readlength_distributionTotal.pdf', myplot, width = 6, height = 4)"
-done
+    Rscript -e "library(ggplot2); data <- read.csv('long_table.csv', header=FALSE, col.names=c('ID', 'Readlength', 'Count')); data <- na.omit(data); myplot <- ggplot(data, aes(x=Readlength, y=Count)) + geom_point() + facet_wrap(~ID, ncol = 2, scales = 'free_y')
+ggsave('readlength_distributionTotal.pdf', myplot, width = 20, height = 20)"
+done 
 ```
 This can also be done per superkingdom or which taxonomic level you want. (OBS will take 5 minutes or so)
 

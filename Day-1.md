@@ -103,11 +103,17 @@ What files are generated?
 
 2. Start to map the data
 ```bash
-bwa aln -t 5 paeruginosa.fasta.gz file.trimmed.fastq > file.trimmed.sai 
+bowtie1 -x bw2index -U file.trimmed.gz -S output.sam
 ``` 
+
+
 ```bash
-bwa samse paeruginosa.fasta.gz file.trimmed.sai file.trimmed.fastq > file.trimmed.sam
+##or if we are using bwa
+bwa index reference.fasta.gz
+bwa aln -t 5 reference.fasta.gz file.trimmed.fastq > file.trimmed.sai 
+bwa samse reference.fasta.gz file.trimmed.sai file.trimmed.fastq > file.trimmed.sam
 ``` 
+
  
 3. Convert the sam files to bam
 ```bash

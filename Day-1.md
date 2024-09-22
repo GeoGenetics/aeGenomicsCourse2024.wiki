@@ -97,7 +97,7 @@ done
 1. Let us start by indexing the fasta
 
 ```bash
-bwa index paeruginosa.fasta.gz
+bowtie2-build reference.fasta.gz bw2index
 ```
 What files are generated?
 

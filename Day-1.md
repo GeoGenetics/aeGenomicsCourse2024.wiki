@@ -1,4 +1,4 @@
-# Sherlock Holmes exercise 
+# Small data exercise 
 
 ## If you are using the course virtual webserver
 ```

@@ -10,13 +10,13 @@ cd ~/course/wdir/mapping
 We can now explore the alignment files with samtools. Remember you can use the view function in explore the bam/sam file. try to specify the -h and -H options. Notice that samtools log commands at the bottom of the -H (print header only) option. Also, explore a bit the bam file format, and see if you can recognize any of the information in there? You can also try out the -c option which counts the number of alignments in your bamfile.
 
 ```
-samtools view PRI-TJPGK-CATN-96-98.bam | head -40
+samtools view PRI-TJPGK-CATN-26-28.bam | head -40
 ```
 
 We can now parse all our alignments for each read to a taxonomic classifier in this case we use [ngsLCA](https://github.com/miwipe/ngsLCA). But before this can be done ngsLCA assumes that the bam/sam files are sorted by readID. This can be done with the samtools suite more specifically the samtools sort command with the option -n.
 
 ```
-samtools sort -n PRI-TJPGK-CATN-96-98.bam -@ 5 > PRI-TJPGK-CATN-96-98.sort.bam
+samtools sort -n PRI-TJPGK-CATN-26-28.bam -@ 5 > PRI-TJPGK-CATN-26-28.sort.bam
 ```
 
 

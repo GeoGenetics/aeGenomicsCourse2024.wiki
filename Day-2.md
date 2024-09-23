@@ -13,6 +13,13 @@ We can now explore the alignment files with samtools. Remember you can use the v
 samtools view PRI-TJPGK-CATN-26-28.bam | head -40
 ```
 
+### Bam-filter - summarizing bam-filter statistics 
+
+One of the more recent tools that have been developed are bam-filter. As the name indicates it is a tool that is designed to filter bam files based on the different statistics. But before 
+```
+metaDMG-cpp dfit {}.aegenomics.db3.filtered.bdamage.gz --threads 4 --names /projects/lundbeck/scratch/aegenomics_course_data2024/day4/taxonomy/names.dmp --nodes /projects/lundbeck/scratch/aegenomics_course_data2024/day4/taxonomy/nodes.dmp --showfits 2 --nopt 10 --nbootstrap 20 --doboot 1 --seed 1234 --lib ds --out {}.aegenomics.db3.filtered
+```
+
 We can now parse all our alignments for each read to a taxonomic classifier in this case we use [ngsLCA](https://github.com/miwipe/ngsLCA). But before this can be done ngsLCA assumes that the bam/sam files are sorted by readID. This can be done with the samtools suite more specifically the samtools sort command with the option -n.
 
 ```

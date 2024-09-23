@@ -296,7 +296,6 @@ It should now print something like this to stdout
 
 If so, then you are ready to find your group members and continue with the group assignment. Please also, but please start with reflecting what these statistics mean and about the overall alignment rate. Hint, would it be natural to have almost 100% of the reads aligned from a metagenome? 
 
-
 # Group assignment 
 
 In the GitHub classroom, there is an assignment that finalises this day-1 course.

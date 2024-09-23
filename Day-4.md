@@ -98,7 +98,7 @@ And let's do the mapping:
 
 ```bash
 bowtie2 -p 5 -k 100 -D 10 -R 2 \
-    -N 0 -D 5 -R 1 -L 22 -i S,0,2.50 \
+    -N 1 -D 5 -R 1 -L 22 -i S,0,2.50 \
     --np 1 --mp "1,1" --rdg "0,1" --rfg "0,1" --score-min "L,0,-0.1" \
     -x data/db/aegenomics.db \
     -q PRI-TJPGK-CATN-160-162.mapping.fastq.gz --no-unal \
@@ -106,15 +106,24 @@ bowtie2 -p 5 -k 100 -D 10 -R 2 \
     | samtools sort -@ 32 -m 8G -o PRI-TJPGK-CATN-160-162.sorted.bam
 ```
 
+We can have a look at the specific parameters at the bowtie2 manual: https://bowtie-bio.sourceforge.net/bowtie2/manual.shtml
+
 <br/>
 <details>
   <summary>Expand for an explanation of the parameters</summary>
 <div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto">
 <pre>
-There's a lot going on in this last command. First, with <b>-k</b> we ask for 100 alignments per read. This is because many of those reads are going to be mapping equally well to multiple references. We can adjust the % identity in <b>--score-min "L,0,-0.1"</b>, where the -0.1 == 90, 0.05 == 95%
-We will do a fast search by using <b>-N 1 -D 5 -R 1 -L 22 -i S,0,2.50</b>. Those are the preset parameters for a fast search in Bowtie2, but with the difference that we are using <b>-N 1</b> to allow a mismatch in the seed to increase sensitivity and we will use.
+There's a lot going on in this last command. 
+First, with <b>-k</b> we ask for 100 alignments per read. This is because many of those reads are going to be mapping equally well to multiple references.
 
-The part <b>-i S,0,2.5</b> sets the interval function f to f(x) = 1 + 2.5 * sqrt(x), where x is the read length. It means how many seed substrings will generate.
+We can adjust the % identity as a function of read length in <b>--score-min "L,0,-0.1"</b>, where the -0.1 == 90, 0.05 == 95%. 
+With <b>--np</b>, <b>--mp</b>, <b>--rdg</b> and <b>--rfg</b> we adjust the penalizations for
+mismatch, gaps, ambiguous characters...
+
+We will do a fast search by using <b>-N 1 -D 5 -R 1 -L 22 -i S,0,2.50</b>. 
+Those are the preset parameters for a fast search in Bowtie2, but with the difference that we are using <b>-N 1</b> to allow a mismatch in the seed to increase sensitivity and we will use.
+The part <b>-i S,0,2.5</b> sets the interval function f to f(x) = 0 + 2.5 * sqrt(x), where x is the read length. It means how many seed substrings will generate.
+
 
 This is just an example for the tutorial, in real life you might want to use:
 
@@ -188,7 +197,13 @@ filterBAM filter \
   <summary>Expand for an explanation of the parameters</summary>
 <div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto">
 <pre>
-There's a lot going on in this last command. We use <b>-N</b> to sort the filtered BAM files by name, so it can be used by metaDMG. The `-r` specifies where we can find the non-concatenated length of the references for the abundance estimation. With `-A` we will only keep those reads with at least 92% ANI and `-a`  will keep those references with at least 94% of average ANI. The `-n` will keep only those references with at least 100 reads mapping.  
+There's a lot going on in this last command:
+We use <b>-N</b> to sort the filtered BAM files by name, so it can be used by metaDMG. 
+The `-r` specifies where we can find the non-concatenated length of the references for the abundance estimation. 
+With `-A` we will only keep those reads with at least 92% ANI and `-a`  will keep those references with at least 94% of average ANI. 
+The `-n` will keep only those references with at least 100 reads mapping.
+
+And... what are the -b and -B accounting for?
 </pre>
 </div>
 </details>

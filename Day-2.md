@@ -18,7 +18,7 @@ samtools view PRI-TJPGK-CATN-26-28.aegenomics.db3.bam | head -40
 One of the more recent tools that have been developed are bam-filter. As the name indicates it is a tool that is designed to filter bam files based on the different statistics. But before we dig into it, lets have a look at the github repo and familiarize ourselves with its capabilities, especially the BAMfilter filter stats. (OBS the reassign and lca options are still being tested especially for eukaryotic data).
 
 ```
-filterBAM filter -m 8G -t 4 -n 1 -A 92 -a 95 -N --bam PRI-TJPGK-CATN-26-28.aegenomics.db3.bam --stats PRI-TJPGK-CATN-26-28.aegenomics.db.stats.tsv.gz --stats-filtered PRI-TJPGK-CATN-26-28.aegenomics.db3.stats-filtered.tsv.gz --bam-filtered PRI-TJPGK-CATN-26-28.aegenomics.db3.filtered.bam --include-low-detection
+filterBAM filter -m 8G -t 5 -n 1 -A 92 -a 95 -N --bam PRI-TJPGK-CATN-26-28.aegenomics.db3.bam --stats PRI-TJPGK-CATN-26-28.aegenomics.db.stats.tsv.gz --stats-filtered PRI-TJPGK-CATN-26-28.aegenomics.db3.stats-filtered.tsv.gz --bam-filtered PRI-TJPGK-CATN-26-28.aegenomics.db3.filtered.bam --include-low-detection
 ```
 Please discuss in your group; (i) what options was flagged in the command above? Try and identify options that could be useful to set for obtaining a bam file with reads to references that have higher likelihood for being true? 
 

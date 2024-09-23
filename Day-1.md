@@ -213,14 +213,14 @@ cd mapping
 Make a symbolic link to one of the fastq files
 
 ```
-ln -s ~/course/data/day2/fastq/PRI-TJPGK-CATN-96-98.fq.gz .
+ln -s ~/course/data/day1/fastq/PRI-TJPGK-CATN-26-28.fq.gz .
 ls -l
 ```
 
 Let's check how the file looks to verify that it is a fastq file and that the file in fact have been trimmed. 
 
 ```
-zcat PRI-TJPGK-CATN-96-98.fq.gz | head -40
+zcat PRI-TJPGK-CATN-26-28.fq.gz | head -40
 ```
 This prints the first 40 lines of the file to stdout. 
 
@@ -230,22 +230,22 @@ vsearch --help
 ```
 After viewing the options try and run the test.fq
 ```
-vsearch --fastx_uniques PRI-TJPGK-CATN-96-98.fq.gz --fastqout PRI-TJPGK-CATN-96-98.vs.fq --minseqlength 30 --strand both
+vsearch --fastx_uniques PRI-TJPGK-CATN-26-28.fq.gz --fastqout PRI-TJPGK-CATN-26-28.vs.fq --minseqlength 30 --strand both
 ```
 and we zip the file to compress the size. It is always good practice to compress your files when possible.
 ```
-gzip PRI-TJPGK-CATN-96-98.vs.fq
+gzip PRI-TJPGK-CATN-26-28.vs.fq
 ```
 We can now check that the read count has changed in the files by simply counting the lines in each file
 
 ```
-zcat PRI-TJPGK-CATN-96-98.vs.fq.gz | wc -l
-zcat PRI-TJPGK-CATN-96-98.fq.gz | wc -l
+zcat PRI-TJPGK-CATN-26-28.vs.fq.gz | wc -l
+zcat PRI-TJPGK-CATN-26-28.fq.gz | wc -l
 ```
 
 ## Read length distribution of the raw data how does it look.
 ```
-zcat PRI-TJPGK-CATN-96-98.vs.fq.gz | awk '{if(NR%4==2) print length($1)}' | sort -n | uniq -c > PRI-TJPGK-CATN-96-98.vs.fq.gz.read_length.txt
+zcat PRI-TJPGK-CATN-26-28.vs.fq.gz | awk '{if(NR%4==2) print length($1)}' | sort -n | uniq -c > PRI-TJPGK-CATN-26-28.vs.fq.gz.read_length.txt
 ```
 Now view this file in the terminal using more or cat or a text editor.
 
@@ -275,16 +275,17 @@ Now explore the bowtie2 manual pages, you can quickly see the shortcuts for all 
 bowtie2 --help
 ```
 
-By default, bowtie2 reports the alignments in uncompressed sam format to the stdout (printed in the terminal window). 
+By default, bowtie2 reports the alignments in uncompressed sam format to the stdout (printed in the terminal window).
+ 
 ```
-bowtie2 --threads 5 -k 100 -x ~/course/data/shared/mapping/db/aegenomics.db -U PRI-TJPGK-CATN-96-98.vs.fq.gz --no-unal
+bowtie2 --threads 5 -k 100 -x ~/course/data/day1/db/aegenomics.db3 -U PRI-TJPGK-CATN-26-28.vs.fq.gz --no-unal
 ```
 One can therefore pipe the output into samtools view specifying that it should be converted/saved as a compressed .sam file e.g. .bam. In the example below we are running the end-to-end alignment with --sensitive (-D 15 -R 2 -N 0 -L 22 -i S,1,1.15 (default))
 ```
-bowtie2 --threads 5 -k 100 -x ~/course/data/shared/mapping/db/aegenomics.db -U PRI-TJPGK-CATN-96-98.vs.fq.gz --no-unal | samtools view -bS - > PRI-TJPGK-CATN-96-98.bam
+bowtie2 --threads 5 -k 100 -x ~/course/data/day1/db/aegenomics.db3 -U PRI-TJPGK-CATN-26-28.vs.fq.gz --no-unal | samtools view -bS - > PRI-TJPGK-CATN-26-28.bam
 ```
 
-It should now print this to stdout
+It should now print something like this to stdout
 
 3906012 reads; of these:
   3906012 (100.00%) were unpaired; of these:
@@ -307,7 +308,7 @@ Now with the knowledge you have obtained in today's exercises please pair up in 
 2. for each step discuss with your group members which parameters to set and write down the arguments for selecting these. 
 3. next make first a loop that removes duplicated sequences in your files
 4. then make a loop that one by one will loop over each dereplicated file and map each read to the provided database using --threads 5. 
-5. write all commands in your GitHub repo, with comments explaining what each step does. And push the changes to finalise the assignment.
+5. write all commands in your GitHub repo by accepting the classroom assignment, with comments explaining what each step does. And push the changes to finalise the assignment.
 6. if time permits you could also add the read length extraction and even a plot perhaps? 
 
 

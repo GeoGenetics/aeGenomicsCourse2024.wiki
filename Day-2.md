@@ -15,18 +15,15 @@ samtools view PRI-TJPGK-CATN-26-28.aegenomics.db3.bam | head -40
 
 ### Bam-filter - summarizing bam-filter statistics 
 
-One of the more recent tools that have been developed are bam-filter. As the name indicates it is a tool that is designed to filter bam files based on the different statistics. But before 
-```
-filterBAM filter -m 8G -t 4 -n 1 -A 90 -a 90 -N --bam {}.aegenomics.db3.bam --stats {}.aegenomics.db.stats.tsv.gz --stats-filtered {}.aegenomics.db3.stats-filtered.tsv.gz --bam-filtered {}.aegenomics.db3.filtered.bam --include-low-detection
- 
-```
-
-We can now parse all our alignments for each read to a taxonomic classifier in this case we use [ngsLCA](https://github.com/miwipe/ngsLCA). But before this can be done ngsLCA assumes that the bam/sam files are sorted by readID. This can be done with the samtools suite more specifically the samtools sort command with the option -n.
+One of the more recent tools that have been developed are bam-filter. As the name indicates it is a tool that is designed to filter bam files based on the different statistics. But before we dig into it, lets have a look at the github repo and familiarize ourselves with its capabilities, especially the BAMfilter filter stats. (OBS the reassign and lca options are still being tested especially for eukaryotic data).
 
 ```
-samtools sort -n PRI-TJPGK-CATN-26-28.bam -@ 5 > PRI-TJPGK-CATN-26-28.sort.bam
+filterBAM filter -m 8G -t 4 -n 1 -A 92 -a 95 -N --bam PRI-TJPGK-CATN-26-28.aegenomics.db3.bam --stats PRI-TJPGK-CATN-26-28.aegenomics.db.stats.tsv.gz --stats-filtered PRI-TJPGK-CATN-26-28.aegenomics.db3.stats-filtered.tsv.gz --bam-filtered PRI-TJPGK-CATN-26-28.aegenomics.db3.filtered.bam --include-low-detection
 ```
+Please discuss in your group; (i) what options was flagged in the command above? Try and identify options that could be useful to set for obtaining a bam file with reads to references that have higher likelihood for being true? 
 
+
+We can now parse all our alignments for each read to a taxonomic classifier in this case we use [ngsLCA](https://github.com/miwipe/ngsLCA). But before this can be done ngsLCA assumes that the bam/sam files are sorted by readID. Therefore we flagged the option -N in bam-filter, which sorts the filtered bam by readID.
 
 ### ngsLCA a naive least common ancestor algorithm
 
@@ -59,7 +56,7 @@ metaDMG-cpp lca
 Now this should print near to identical command options as the ngsLCA command. If this works let's set metaDMG lca to run. 
 
 ```
-metaDMG-cpp lca -bam PRI-TJPGK-CATN-96-98.sort.bam -names ~/course/data/shared/mapping/taxonomy/names.dmp -nodes ~/course/data/shared/mapping/taxonomy/nodes.dmp -acc2tax ~/course/data/shared/mapping/taxonomy/acc2taxid.map.gz -weighttype 1 -fix_ncbi 0 -out PRI-TJPGK-CATN-96-98
+metaDMG-cpp lca -bam PRI-TJPGK-CATN-26-28.aegenomics.db3.filtered.bam -names ~/course/data/shared/mapping/taxonomy/names.dmp -nodes ~/course/data/shared/mapping/taxonomy/nodes.dmp -acc2tax ~/course/data/shared/mapping/taxonomy/acc2taxid.map.gz -weighttype 1 -fix_ncbi 0 -out PRI-TJPGK-CATN-96-98
 ```
 
 Now make a list sorted by time and reversed to print the list of latest files created in the bottom. 
@@ -68,7 +65,7 @@ Now make a list sorted by time and reversed to print the list of latest files cr
 ls -ltrh
 ```
 
-If ngsCLA has finished its run you will have a .lca and .log (and .bin which is a binary look up file) the two first files are the per-read taxonomic classification and the log which outputs error messages if any. The PRI-TJPGK-CATN-96-98.bdamage.gz and the PRI-TJPGK-CATN-96-98.stat are files created for the DNA damage estimation, and are not part of the ngsLCA output, but are generated during the metaDMG implementation of ngsLCA as we were going through the bam file anyways. 
+If ngsCLA has finished its run you will have a .lca.gz, .bdamage.gz, rlens.gz and .stat.gz the two first files are the per-read taxonomic classification and the nucleotide mismatch matrices for each of the references. While the lca.gz is the per-read classification, the other files are data output that is used downstream by metaDMG dfit and aggregate options in order to produce are merged summary of damage, gc-content, read lengths and like. 
 So let's look at the log first.
 
 ```
@@ -76,28 +73,28 @@ more PRI-TJPGK-CATN-96-98.log
 ```
 If there were issues with finding accession numbers, from the reference genomes, that would be printed as an error here. And the read and its alignments will be ignored. 
 
-Now lets have a look at your taxonomic profile for the sample, but zcat'ing the lca output. 
+Now let's have a look at your taxonomic profile for the sample, but zcat'ing the lca output. 
 
 ```
-zcat PRI-TJPGK-CATN-96-98.lca.gz | head -40
+zcat PRI-TJPGK-CATN-26-28.aegenomics.db3.filtered.lca.gz | head -40
 ```
 
 This output contains per-read classification and each line is a unique read with its own classification. You can have a look at the .lca file format [here](https://github.com/miwipe/ngsLCA#the-output-file-lca-format). Now this is simple text manipulation that will allow you to parse the profile and to further plot this in R or however you usually visualize your data.
 
 Try cutting out the species names
 ```
-zcat PRI-TJPGK-CATN-96-98.lca.gz | cut -f 14 -d: | head -40
+zcat PRI-TJPGK-CATN-26-28.aegenomics.db3.filtered.lca.gz | cut -f 8 -d: | head -40
 ```
 
 Try cutting out the taxonomic names of lowest taxonomic level each read has been classified to, sort them and count how many reads was classified to each.
 ```
-zcat PRI-TJPGK-CATN-96-98.lca.gz | cut -f 14 -d: | sort | uniq -c
+zcat PRI-TJPGK-CATN-26-28.aegenomics.db3.filtered.lca.gz | tail -n +3 | cut -f 12 -d: | sort | uniq -c
 ```
 
-Do you know any of these? Let's check the rose family "Rosaceae", using grep. 
+Do you know any of these? Let's check the willow family "Salicaceae", using grep. 
 
 ```
-zcat PRI-TJPGK-CATN-96-98.lca.gz | grep 'Rosaceae' | head -10
+zcat PRI-TJPGK-CATN-26-28.aegenomics.db3.filtered.lca.gz | grep 'Salicaceae' | head -10
 ```
 Note, that the reads here are classified at different taxonomic levels.
 We can also grep out the Ursidae family.

@@ -288,10 +288,15 @@ bowtie2 --threads 5 -k 100 -x ~/course/data/day1/db/aegenomics.db3 -U PRI-TJPGK-
 It should now print something like this to stdout
 
 3906012 reads; of these:
+
   3906012 (100.00%) were unpaired; of these:
+
     11682 (0.30%) aligned 0 times
+
     1138334 (29.14%) aligned exactly 1 time
+
     2755996 (70.56%) aligned >1 times
+
 99.70% overall alignment rate
 
 If so, then you are ready to find your group members and continue with the group assignment. Please also, but please start with reflecting what these statistics mean and about the overall alignment rate. Hint, would it be natural to have almost 100% of the reads aligned from a metagenome? 

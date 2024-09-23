@@ -3,6 +3,9 @@ Exercise 1 and 2 are found in slides.
 
 The main conclusion from day one exercise is the large group exercise at the bottom of this page (starting at Exercise 8). This, however, takes too long to run in a classroom setting. Therefore, all exercises prior to the group exercise are based on two very small (simulated) test files that mimic the characteristics of modern and ancient DNA.
 
+Solution or example commands can be found here:
+https://docs.google.com/document/d/1OcXQVS-ZC_86BIoVgEWlEC0Tgnwu1gW7kKrADj7Y2Mo/edit?usp=sharing
+
 ## If you are using the course virtual webserver
 ```
 conda activate env1

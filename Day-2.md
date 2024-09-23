@@ -10,14 +10,15 @@ cd ~/course/wdir/mapping
 We can now explore the alignment files with samtools. Remember you can use the view function in explore the bam/sam file. try to specify the -h and -H options. Notice that samtools log commands at the bottom of the -H (print header only) option. Also, explore a bit the bam file format, and see if you can recognize any of the information in there? You can also try out the -c option which counts the number of alignments in your bamfile.
 
 ```
-samtools view PRI-TJPGK-CATN-26-28.bam | head -40
+samtools view PRI-TJPGK-CATN-26-28.aegenomics.db3.bam | head -40
 ```
 
 ### Bam-filter - summarizing bam-filter statistics 
 
 One of the more recent tools that have been developed are bam-filter. As the name indicates it is a tool that is designed to filter bam files based on the different statistics. But before 
 ```
-metaDMG-cpp dfit {}.aegenomics.db3.filtered.bdamage.gz --threads 4 --names /projects/lundbeck/scratch/aegenomics_course_data2024/day4/taxonomy/names.dmp --nodes /projects/lundbeck/scratch/aegenomics_course_data2024/day4/taxonomy/nodes.dmp --showfits 2 --nopt 10 --nbootstrap 20 --doboot 1 --seed 1234 --lib ds --out {}.aegenomics.db3.filtered
+filterBAM filter -m 8G -t 4 -n 1 -A 90 -a 90 -N --bam {}.aegenomics.db3.bam --stats {}.aegenomics.db.stats.tsv.gz --stats-filtered {}.aegenomics.db3.stats-filtered.tsv.gz --bam-filtered {}.aegenomics.db3.filtered.bam --include-low-detection
+ 
 ```
 
 We can now parse all our alignments for each read to a taxonomic classifier in this case we use [ngsLCA](https://github.com/miwipe/ngsLCA). But before this can be done ngsLCA assumes that the bam/sam files are sorted by readID. This can be done with the samtools suite more specifically the samtools sort command with the option -n.

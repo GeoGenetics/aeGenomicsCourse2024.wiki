@@ -303,7 +303,11 @@ In the GitHub classroom, there is an assignment that finalises this day-1 course
 ## Group assignment "mapping your data"
 
 Now with the knowledge you have obtained in today's exercises please pair up in your groups and begin by
-1. draw an outline of a workflow for each step in which you plan to process the 5 samples from Prof. Brown. 
+1. draw an outline of a workflow for each step in which you plan to process the 6 samples from Prof. Brown. 
+1a. make a symbolic link to the remaining files using the command below
+```
+ln -s ~/course/data/shared/fastq/*fq.gz ~/course/wdir/mapping/
+```
 2. for each step discuss with your group members which parameters to set and write down the arguments for selecting these. 
 3. next make first a loop that removes duplicated sequences in your files
 4. then make a loop that one by one will loop over each dereplicated file and map each read to the provided database using --threads 5. 

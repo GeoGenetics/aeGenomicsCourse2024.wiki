@@ -103,7 +103,7 @@ What files are generated?
 
 2. Start to map the data
 ```bash
-bowtie1 -x bw2index -U file.trimmed.gz -S output.sam
+bowtie2 -x bw2index -U file.trimmed.gz -S output.sam
 ``` 
 
 

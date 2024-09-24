@@ -38,7 +38,7 @@ If everything went as expected, we will have our system ready for today.
 Our approach for analysing ancient microbial data is a bit different from what is the norm in the field. After QC'ing our sequences we follow the following steps:
 
 ```
-extension -> dereplication -> mapping -> filtering -> damage estimation
+extension -> dereplication -> mapping -> reassign -> filtering -> damage estimation
 ```
 
 One of the first steps we do is to extend the reads by doing very gentle assemblies, but before proceeding let's get some statistics for our fastQ files:
@@ -278,7 +278,7 @@ We will use the LCA approach which allows retrieving damage estimates for alignm
 
 
 ```bash
-ngsDMG lca \
+metaDMG-cpp lca \
     --bam PRI-TJPGK-CATN-160-162.filtered.bam \
     --threads 5 \
     --names data/taxonomy/names.dmp \
@@ -286,7 +286,7 @@ ngsDMG lca \
     --acc2tax data/taxonomy/acc2taxid.map.gz \
     --fix_ncbi 0 \
     --how_many 35 \
-    --sim_score_low 0.92 \
+    --sim_score_low 0 \
     --weight_type 1 \
     --out_prefix "PRI-TJPGK-CATN-160-162"
 ```
@@ -300,13 +300,11 @@ mv PRI-TJPGK-CATN-160-162.stat.gz PRI-TJPGK-CATN-160-162.lca.stat.gz
 Next, we run the dfit function which performs numerical optimization of the deamination frequencies based on the mismatch matrix (PRI-TJPGK-CATN-160-162.bdamage.gz) to estimate four parameters: A,q,c,phi. 
 
 ```bash 
-ngsDMG dfit PRI-TJPGK-CATN-160-162.bdamage.gz \
+metaDMG-cpp dfit PRI-TJPGK-CATN-160-162.bdamage.gz \
     --names data/taxonomy/names.dmp \
     --nodes data/taxonomy/nodes.dmp \
     --showfits 2 \
     --nopt 5 \
-    --seed 1234 \
-    --nbootstrap 3 \
     --out_prefix "PRI-TJPGK-CATN-160-162" \
     --threads 5
 ```
@@ -314,7 +312,7 @@ ngsDMG dfit PRI-TJPGK-CATN-160-162.bdamage.gz \
 Lastly, we run the aggregate function to obtain some lca statistics through the tree structure: 
 
 ```bash
-ngsDMG aggregate \
+metaDMG-cpp aggregate \
     PRI-TJPGK-CATN-160-162.bdamage.gz \
     --lcastat PRI-TJPGK-CATN-160-162.lca.stat.gz \
     --names data/taxonomy/names.dmp \

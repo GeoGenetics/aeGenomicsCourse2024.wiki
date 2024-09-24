@@ -287,9 +287,6 @@ bamcov -w 0 -m GCA_014380485.1.bam
 bamcov -w 0 -m IMGVR_UViG_3300027782_000260.bam 
 ```
 
-Before moving forward, let’s take a look at how the number of sequences has changed throughout the process:
-
-1) Let's first count the initial number of reads present on the original .fastq file
 
 
 ## Session 4 | Damage

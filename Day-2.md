@@ -207,43 +207,13 @@ done
 ```
 
 # metaDMG
+lets make a merged output we can play with in R, OBS, remember to edit the header in the course_data.tsv file.
 
-Now we will compute DNA damage and statistics using metaDMG. 
-
-```
-conda activate metaDMG
-```
-
-Create configuration file = config.yaml which defines the samples and taxonomy used as well as the LCA and damage calculation settings (see https://github.com/miwipe/ngsLCA for details) OBS input files can be in .sam, .sam.gz and bam file formats (they are the same just different compressions). The taxonomy should be identical to the version of database you use, it can be NCBI or custom.
+An Rscript can be found here as a suggestion ~/course/data/day2/scripts/aeGonmics_Euks20024.R  
 
 ```
-metaDMG config *.sort.bam --names ~/course/data/shared/mapping/taxonomy/names.dmp --nodes ~/course/data/shared/mapping/taxonomy/nodes.dmp --acc2tax ~/course/data/shared/mapping/taxonomy/acc2taxid.map.gz -m /usr/local/bin/metaDMG-cpp
-
+for file in  *.bdamage.gz.stat.gz ;  do echo "$file"; zcat "$file" | awk -v filename="$file" '{print filename "\t" $0}' >> course_data2.tsv ; done
+grep 'taxid' course_data2.tsv -v > data_course_data.tsv
+head -1 course_data2.tsv > header.tmp
+cat header.tmp data_course_data.tsv > course_data.tsv
 ```
-Edit the config file according to wishes, study and data. set custom database = true, set number of threads to 4.
-
-```
-vim config.yaml
-```
-
-Then compute the statistics 
-
-```
-metaDMG compute config.yaml 
-```
-
-And now it is time to explore the data, first using the GUI
-
-```
-metaDMG dashboard config.yaml
-```
-You should now be prompted to open a new browser window, press ok to the TRUST message, and open. Then we go for an interactive exploration of the dataset. 
-
-Once done browsing the GUI, press control + c to exit
-
-Now when datasets grow to a larger size and you want to handle it in R or like you can convert the output in the /data/results/ folder to a merged csv file. 
-
-```
-metaDMG convert --output metaDMGresults.csv --add-fit-predictions
-```
-

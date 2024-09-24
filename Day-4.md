@@ -88,7 +88,7 @@ Before mapping, we will get the original reads using the extended-dereplicated a
 filterbyname.sh in=data/fastq/PRI-TJPGK-CATN-160-162.fq.gz out=PRI-TJPGK-CATN-160-162.mapping.fastq.gz names=PRI-TJPGK-CATN-160-162.extended.derep.fq.gz threads=5 overwrite=t include=t
 ```
 
-So finally we have the reads we can use for mapping.Althoug, we use Bowtie2, we follow a slightly different strategy for mapping, First let's activate the conda environment that we need:
+So finally we have the reads we can use for mapping. Although we use Bowtie2 we follow a slightly different strategy for mapping. First let's activate the conda environment that we need:
 
 ```bash
 conda activate mapping
@@ -97,7 +97,7 @@ conda activate mapping
 And let's do the mapping:
 
 ```bash
-bowtie2 -p 5 -k 100 -D 10 -R 2 \
+bowtie2 -p 5 -k 100 \
     -N 1 -D 5 -R 1 -L 22 -i S,0,2.50 \
     --np 1 --mp "1,1" --rdg "0,1" --rfg "0,1" --score-min "L,0,-0.1" \
     -x data/db/aegenomics.db \
@@ -114,16 +114,14 @@ We can have a look at the specific parameters at the bowtie2 manual: https://bow
 <div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto">
 <pre>
 There's a lot going on in this last command. 
-First, with <b>-k</b> we ask for 100 alignments per read. This is because many of those reads are going to be mapping equally well to multiple references.
+First, with <b>-k</b> we ask for a maximum of 100 alignments per read. This is because many of those reads are going to be mapping equally well to multiple references. 
 
-We can adjust the % identity as a function of read length in <b>--score-min "L,0,-0.1"</b>, where the -0.1 == 90, 0.05 == 95%. 
-With <b>--np</b>, <b>--mp</b>, <b>--rdg</b> and <b>--rfg</b> we adjust the penalizations for
-mismatch, gaps, ambiguous characters...
+Seed: We will do a fast search by using <b>-N 1 -D 5 -R 1 -L 22 -i S,0,2.50</b>. <b>-i S,0,2.5</b> sets the interval function f to f(x) = 1 + 2.5 * sqrt(x), where x is the read length, which set how many seed substrings will be generated.
+Those are the preset parameters for a fast search in Bowtie2, but with the difference that we are using <b>-N 1</b> to allow a mismatch in the seed to increase sensitivity.
 
-We will do a fast search by using <b>-N 1 -D 5 -R 1 -L 22 -i S,0,2.50</b>. 
-Those are the preset parameters for a fast search in Bowtie2, but with the difference that we are using <b>-N 1</b> to allow a mismatch in the seed to increase sensitivity and we will use.
-The part <b>-i S,0,2.5</b> sets the interval function f to f(x) = 0 + 2.5 * sqrt(x), where x is the read length. It means how many seed substrings will generate.
 
+The parameters <b>--np 1 --mp "1,1" --rdg "0,1" --rfg "0,1"</b> determine the reward/penalization values.
+We can adjust the % identity in <b>--score-min "L,0,-0.1"</b>, where the -0.1 == 90, 0.05 == 95%
 
 This is just an example for the tutorial, in real life you might want to use:
 
@@ -145,20 +143,22 @@ super sensitive, but ~20X slower (Reduce -L if you want to be more sensitive): <
 Now we have the reads mapped and ready for the next step!
 
 
-## Session 3 | Reassign, Filtering and LCA
+## Session 3 | Reassign and Filtering
 
-Now is time to process the BAM file, filter out references with uneven coverages and estimate taxonomic abundances.
+Now is time to process the BAM file, filter out references with uneven coverages and estimate multiple metrics, including taxonomic abundances.
 
 First we will remove duplicates from the BAM files:
 
 And we will use sambamba to remove duplicates. Sambamba has similar heuristics than Picard, but is way faster:
 
+
 ```bash
 sambamba markdup -r -t 5 -p PRI-TJPGK-CATN-160-162.sorted.bam PRI-TJPGK-CATN-160-162.sorted.rmdup.bam
 ```
+At this point, duplicates are defined by the alignment position of the reads.
+
 
 Then we reassign reads to the reference they belong using an E-M algorithm that takes into account the alignment score. 
-
 
 ```bash
 filterBAM reassign \
@@ -170,6 +170,46 @@ filterBAM reassign \
     -o PRI-TJPGK-CATN-160-162.reassigned.bam \
     -n 3
 ```
+
+
+<br/>
+<details>
+  <summary>Expand for an explanation of the printed output</summary>
+<div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto">
+<pre>
+
+Found 2,689 reference sequences
+BAM file looks good.
+Resolving multi-mapping reads...
+Loading BAM file
+IO Threads: 1 | Processing Threads: 5
+Found 2,689 reference sequences
+Removing references with less than 3 reads...
+Kept 56,487,020 alignments                 
+Keeping 2,623 references
+
+(...)
+
+Iter: 1 - R: (removed alignments on the iteration) 44,750,470 | U: (remaining unique mapping reads) 933,240 | NU: 1,441,255 | L: (remaining alingments) 10,274,358
+
+(...)
+
+Iter: 17 - R: (removed alignments on the iteration) 0 | U: (remaining unique mapping reads) 3,052,259 | NU: 3,054,882 | L: (remaining alingments) 3,052,403
+::: No more alignments to remove. Stopping.
+References: 1,321 | Reads: 3,052,331 | Alignments: 3,052,403
+Unique mapping reads: 3,052,259 | Multimapping reads: 72
+
+(...)
+
+Removing references with less than 3...
+Total refs/reads combination: 3,052,050
+Total references: 1,052
+
+</pre>
+</div>
+</details>
+
+<br />
 
 
 Then we run the filtering step, which estimates several metrics for each reference in our BAM file and filters out those that do not meet the defined criteria:
@@ -210,22 +250,6 @@ And... what are the -b and -B accounting for?
 
 <br />
 
-Lastly, we perform an LCA analysis using the reads that passed the filtering criteria and estimate the taxonomic abundances:
-
-```bash
-filterBAM lca \
-    --bam PRI-TJPGK-CATN-160-162.filtered.bam \
-    -r data/misc/aegenomics.db.len.map \
-    -m "8G" \
-    -t 5 \
-    --names data/taxonomy/names.dmp \
-    --nodes data/taxonomy/nodes.dmp \
-    --acc2taxid data/taxonomy/acc2taxid.map.gz \
-    --lca-summary PRI-TJPGK-CATN-160-162.lca-summary.tsv.gz \
-    --stats PRI-TJPGK-CATN-160-162.stats-filtered.tsv.gz
-```
-
-
 Let's deactivate the `mapping` environment:
 
 ```bash
@@ -263,6 +287,10 @@ bamcov -w 0 -m GCA_014380485.1.bam
 bamcov -w 0 -m IMGVR_UViG_3300027782_000260.bam 
 ```
 
+Before moving forward, let’s take a look at how the number of sequences has changed throughout the process:
+
+1) Let's first count the initial number of reads present on the original .fastq file
+
 
 ## Session 4 | Damage
 
@@ -274,50 +302,26 @@ Let's first activate the needed environment:
 conda activate metaDMG
 ```
 
-We will use the LCA approach which allows retrieving damage estimates for alignments classified to the given taxonomic levels. For this, we first run the integrated Least Common Ancestor algorithm (ngsLCA):
+We will use the local mode approach which allows retrieving damage estimates for the references present in the bam file. For this, we first run the <b>getdamage</b> command. This will create the mismatch matrices which we be use as an input of the <b>dfit</b> function.
 
 
 ```bash
-metaDMG-cpp lca \
-    --bam PRI-TJPGK-CATN-160-162.filtered.bam \
+metaDMG-cpp getdamage PRI-TJPGK-CATN-160-162.filtered.bam \
+    --out_prefix PRI-TJPGK-CATN-160-162 \
     --threads 5 \
-    --names data/taxonomy/names.dmp \
-    --nodes data/taxonomy/nodes.dmp \
-    --acc2tax data/taxonomy/acc2taxid.map.gz \
-    --fix_ncbi 0 \
-    --how_many 35 \
-    --sim_score_low 0 \
-    --weight_type 1 \
-    --out_prefix "PRI-TJPGK-CATN-160-162"
-```
-
-Let's rename one of the output files in order to avoid overwriting it in future steps:
-
-```bash
-mv PRI-TJPGK-CATN-160-162.stat.gz PRI-TJPGK-CATN-160-162.lca.stat.gz
+    --min_length 30 \
+    --print_length 25 \
+    --run_mode 1
 ```
 
 Next, we run the dfit function which performs numerical optimization of the deamination frequencies based on the mismatch matrix (PRI-TJPGK-CATN-160-162.bdamage.gz) to estimate four parameters: A,q,c,phi. 
 
 ```bash 
 metaDMG-cpp dfit PRI-TJPGK-CATN-160-162.bdamage.gz \
-    --names data/taxonomy/names.dmp \
-    --nodes data/taxonomy/nodes.dmp \
+    --threads 5 \
+    --bam PRI-TJPGK-CATN-160-162.filtered.bam \
     --showfits 2 \
-    --nopt 5 \
-    --out_prefix "PRI-TJPGK-CATN-160-162" \
-    --threads 5
-```
-
-Lastly, we run the aggregate function to obtain some lca statistics through the tree structure: 
-
-```bash
-metaDMG-cpp aggregate \
-    PRI-TJPGK-CATN-160-162.bdamage.gz \
-    --lcastat PRI-TJPGK-CATN-160-162.lca.stat.gz \
-    --names data/taxonomy/names.dmp \
-    --nodes data/taxonomy/nodes.dmp \
-    -o PRI-TJPGK-CATN-160-162
+    --out_prefix PRI-TJPGK-CATN-160-162
 ```
 
 ```bash

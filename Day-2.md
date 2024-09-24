@@ -18,10 +18,56 @@ samtools view PRI-TJPGK-CATN-26-28.aegenomics.db3.bam | head -40
 One of the more recent tools that have been developed are bam-filter. As the name indicates it is a tool that is designed to filter bam files based on the different statistics. But before we dig into it, lets have a look at the github repo and familiarize ourselves with its capabilities, especially the BAMfilter filter stats. (OBS the reassign and lca options are still being tested especially for eukaryotic data).
 
 ```
-filterBAM filter -m 8G -t 5 -n 1 -A 92 -a 95 -N --bam PRI-TJPGK-CATN-26-28.aegenomics.db3.bam --stats PRI-TJPGK-CATN-26-28.aegenomics.db.stats.tsv.gz --stats-filtered PRI-TJPGK-CATN-26-28.aegenomics.db3.stats-filtered.tsv.gz --bam-filtered PRI-TJPGK-CATN-26-28.aegenomics.db3.filtered.bam --include-low-detection
+tmux
+conda activate env2
+while read -r line
+do
+arr=($line)
+filterBAM filter -m 8G -t 4 -n 1 -A 92 -a 95 -N --bam $file.aegenomics.db3.bam --stats $file.aegenomics.db.stats.tsv.gz --stats-filtered $file.aegenomics.db3.stats-filtered.tsv.gz --bam-filtered $file.aegenomics.db3.filtered.bam --include-low-detection &> $file.bam-filter.log
+done < sample.list
 ```
-Please discuss in your group; (i) what options was flagged in the command above? Try and identify options that could be useful to set for obtaining a bam file with reads to references that have higher likelihood for being true? 
+Please discuss in your group; (i) what options were flagged in the command above? Try and identify options that could be useful to set for obtaining a bam file with reads to references that have higher likelihood of being true? 
 
+
+Once done lets run the lca, make a loop that loops over all files
+```
+conda activate metaDMG
+metaDMG-cpp lca --names ~/course/data/day4/taxonomy/names.dmp --nodes ~/course/data/day4/taxonomy/nodes.dmp --acc2tax ~/course/data/day1/taxonomy/acc2taxid.map2.gz --sim_score_low 0.95 --sim_score_high 1.0 --how_many 30 --weight_type 1 --fix_ncbi 0 --threads 4 --bam input.file --out_prefix output.file
+```
+
+go out of the screen and now we make one table with all results from bam-filter, with only one header
+
+```
+for file in  *.stats-filtered.tsv.gz ;  do echo "$file"; zcat "$file" | tail -n +2 | awk -v filename="$file" '{print filename "\t" $0}' >> bam-filter_stats.tmp ;  done
+
+zcat  PRI-TJPGK-CATN-26-28.*.stats-filtered.tsv.gz | head -1 > bam-filter_header.tsv
+
+cat bam-filter_header.tsv bam-filter_stats.tmp > bam-filter_stats.tsv
+```
+
+Lets view the output
+```
+less -S bam-filter_stats.tsv
+```
+Explore key statistics using R, make a few plots of the values that you find interesting/important
+
+
+Lets fit the observations to the damage model in metaDMG (?ngsDMG?)
+```
+metaDMG-cpp dfit {}.aegenomics.db3.filtered.bdamage.gz --threads 4 --names ~/course/data/day4/taxonomy/names.dmp --acc2tax ~/course/data/day1/taxonomy/acc2taxid.map2.gz --showfits 2 --nopt 10 --nbootstrap 20 --doboot 1 --seed 1234 --lib ds --out output.file
+```
+
+And lets aggregate (merge) the lca stats with the fitted stats
+```
+metaDMG-cpp aggregate {}.aegenomics.db3.filtered.bdamage.gz --nodes ~/course/data/day4/taxonomy/nodes.dmp --acc2tax ~/course/data/day1/taxonomy/acc2taxid.map2.gz --lcastat output.file.stat.gz --dfit output.file.dfit.gz
+```
+
+Now lets merge the aggregated results from metaDMG and do some damage plots
+```
+for file in  *.bdamage.gz.stat.gz ;  do echo "$file"; zcat "$file" | tail -n +2| awk -v filename="$file" '{print filename "\t" $0}' >> metadmg_data2.tsv ; done
+head -1 *.bdamage.gz.stat.gz > metadmg_header.tsv
+cat metadmg_header.tsv metadmg_data2.tsv > metadmg_data_final.tsv
+```
 
 We can now parse all our alignments for each read to a taxonomic classifier in this case we use [ngsLCA](https://github.com/miwipe/ngsLCA). But before this can be done ngsLCA assumes that the bam/sam files are sorted by readID. Therefore we flagged the option -N in bam-filter, which sorts the filtered bam by readID.
 

@@ -23,7 +23,7 @@ conda activate env2
 while read -r line
 do
 arr=($line)
-filterBAM filter -m 8G -t 4 -n 1 -A 92 -a 95 -N --bam $file.aegenomics.db3.bam --stats $file.aegenomics.db.stats.tsv.gz --stats-filtered $file.aegenomics.db3.stats-filtered.tsv.gz --bam-filtered $file.aegenomics.db3.filtered.bam --include-low-detection &> $file.bam-filter.log
+filterBAM filter -m 8G -t 4 -n 1 -A 92 -a 95 -N --bam $line.bam --stats $file.stats.tsv.gz --stats-filtered $line.stats-filtered.tsv.gz --bam-filtered $line.filtered.bam --include-low-detection &> $line.bam-filter.log
 done < sample.list
 ```
 Please discuss in your group; (i) what options were flagged in the command above? Try and identify options that could be useful to set for obtaining a bam file with reads to references that have higher likelihood of being true? 

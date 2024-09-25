@@ -321,6 +321,8 @@ metaDMG-cpp dfit PRI-TJPGK-CATN-160-162.bdamage.gz \
     --threads 5 \
     --bam PRI-TJPGK-CATN-160-162.filtered.bam \
     --showfits 2 \
+    --seed 1234 \
+    --nbootstrap 10 \
     --out_prefix PRI-TJPGK-CATN-160-162
 ```
 

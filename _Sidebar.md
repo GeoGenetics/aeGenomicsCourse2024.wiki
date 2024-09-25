@@ -43,4 +43,3 @@
   - [Lab tour](Day-6#lab-tour)
   - [Repo review and feedback](Day-6#group-repositories-review-and-feedback)
   - [Presentations](Day-6#group-presentations)
-  

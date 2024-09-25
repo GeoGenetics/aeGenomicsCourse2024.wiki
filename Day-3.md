@@ -194,20 +194,96 @@ These were just a few examples, it is possible to replace values and plot data i
 
 # Euka - a tetrapodic and arthropodic taxa detection from modern and ancient environmental DNA using pangenomic reference graphs
 
-If you are looking for other available options just run ~/course/data/vgan/bin/vgan euka for the manual.
-
-Within the vgan folder you you can find a folder called bin where the vgan executable can be found. So, to run euka you can just use the following command:
-
-~/course/data/vgan/bin/vgan euka -fq1 <(zcat ~/course/wdir/mapping/PRI-TJPGK-CATN-96-98.fq.gz.vs.fq.gz) -o PRI-TJPGK-CATN-96-98 -t 5
-
-If you want to input multiple fastq files at once, please use a file descriptor otherwise euka will not recognize all the files. For example:
-
-or
-
-~/course/data/vgan/bin/vgan euka -fq1 <(zcat ~/course/wdir/mapping/*vs.fq.gz) -o all_samples -t 5
-
-
-# Soybean - abundance estimation
+To run euka we first need to download the graph database:
+```
+cd ~/course/wdir/day3
+mkdir euka_dir 
+wget -nc -l1 --no-parent -P . ftp://ftp.healthtech.dtu.dk:/public/euka_files/*
+```
+This can take a few minutes, please be patient. Once everything is downloaded we can run euka. With ```--euka_dir ``` we define the path to the directory containing our graph database. ```-o``` is your chosen output prefix and ```--outFrag``` produces a list of all read names per taxon (we need this for later). 
+You can always check out all available command options for euka with the following command:
+```
+~/course/data/vgan/bin/vgan euka
+``` 
+```
+cd ~/course/wdir/day3/
+~/course/data/vgan/bin/vgan euka -fq1 path/to/your/input/fastq --euka_dir ~/course/wdir/day3/euka_dir/ -o [output prefix] --outFrag -t 5
+```
+If you would like to input more than one fastq file to be analysed together please use a file descriptor:
+```
+~/course/data/vgan/bin/vgan euka -fq1 <(zcat path/to/your/input/fastq1 path/to/your/input/fastq2) --euka_dir ~/course/wdir/day3/euka_dir/ -o [output prefix] --outFrag
+```
+euka outputs a few different files. The first look should be in the [output prefix]_detected.tsv file, which provides an overview of all detected taxa. 
+- [output prefix]_abundance.tsv file provides an overview of all taxa in the database and how many reads have mapped to it.
+- [output prefix]_coverage.tsv file shows the number of reads mapped to every bin of a detected taxon
+- [output prefix]_inSize.tsv file shows the fragment length of each read assigned to a detected taxa
+- [output prefix]_FragNames.tsv file shows the read names of each read assigned to a detected taxa
+- For each detected taxa you get a .prof file which contains the damage profil for the reads of that taxon - you can have a look if its ancient.
+All these results can be plotted using provided plotting scripts. 
+Please be aware that these script need specific R packages installed, to be able to plot you need to create a conda environment with the provided euka.yml file:
+```
+conda env create -f ~/course/data/vgan/bin/euka.yml
+conda activate euka
+```
+Now, we can plot:
+```
+~/course/data/vgan/share/vgan/plottingScripts/visualize_detected_taxa.sh [output prefix]
+```
+## soibean - Species specific taxonomic classification and abundance estimation
+soibean takes a fastq as input that is filtered to only contain reads that belong to one taxon. After detecting taxa with euka you can extract all reads from one detected taxon.
+For this we need the tool ```seqtk``` - it should be available in provided conda env2 or mapping. Otherwise, it would need to be installed using conda.
+```
+less -S [output prefix]_FragNames.tsv | sed '[row number]!d' | sed 's/\t/\n/g' | seqtk subseq [path/to/your/input/fastq] - | gzip > [output].fq.gz
+```
+The extracted fastq can be used to identify the contributing species with soibean. Again we first need to download the database:
+```
+cd ~/course/wdir/day3/
+mkdir soibean_dir
+cd soibean_dir
+wget -nc --no-parent -P . ftp://ftp.healthtech.dtu.dk:/public/soibean_files/*
+cp -r ~/course/data/vgan/share/vgan/soibean_dir/tree_dir/ tree_dir
+```
+soibean does not work on the entire soibean_db.og graph, but only on a user chosen subgraph. We need to extract a subgraph for a detected taxon. For a list of detected taxa and the correct name to use, have a look in the ```[output prefix]_detected.tsv``` file from euka. 
+To extract a subgraph we need to go through the following steps:
+```
+cd ~/course/wdir/day3/soibean_dir/
+wget -O make_graph_files.sh https://raw.githubusercontent.com/grenaud/vgan/refs/heads/main/share/vgan/soibean_dir/make_graph_files.sh
+chmod u+x make_graph_files.sh
+./make_graph_files.sh [taxon name]
+```
+Once the script has run you can check your directory with ```ls``` and you should see multiple graph files that start with your taxon name. Now, we can run soibean.
+Again the ```--soibean_dir``` option defines the path to our graph file, or more specifically the path to your newly created subgraph files for your choice of taxon. 
+```--tree_dir``` specifies the directory where all the phylogenetic guide trees for each taxon are.
+``` --dbprefix``` helps soibean identify the subgraph and all additional files for your chosen taxon.
+You can always check out all available command options for soibean with the following command:
+```
+~/course/data/vgan/bin/vgan soibean
+``` 
+To run soibean we use the following command: 
+```
+cd ~/course/wdir/day3/
+~/course/data/vgan/bin/vgan soibean -fq1 path/to/your/taxon/input/fastq --soibean_dir ~/course/wdir/day3/soibean_dir/ --tree_dir ~/course/wdir/day3/soibean_dir/tree_dir/ --dbprefix [taxon name] -o [output prefix] -t 10
+```
+Please know the MCMC used in soibean does a lot of calculations and is therefore quite slow especially with larger input fastqs. 
+To save some time you can limit the number of iterations the MCMC runs, but that will cause high higher level of uncertainty in the prediction and likely cause the MCMC statistics to less optimal.
+```
+~/course/data/vgan/bin/vgan soibean -fq1 path/to/your/taxon/input/fastq --soibean_dir ~/course/wdir/day3/soibean_dir/ --tree_dir ~/course/wdir/day3/soibean_dir/tree_dir/ --dbprefix [taxon name] -o [output prefix] -t 10 --iter 10000 --burnin 1500 --chain 1 -k 2
+```
+soibean outputs a seperate file per chain per k (estimated number of source) the endings of each file are a combination of k and the chain number. For example the beanOut_Results13.mcmc file is for one source (k = 1) and chain number 3 (c = 3). 
+- [output prefix]Resultskc.mcmc contains all accepted moves of the MCMC
+- [output prefix]Tracekc.detail.mcmc contains all accepted and rejected moves of the MCMC
+- [output prefix]Diagnosticsk0.txt contains MCMC diagnostics about the convergence
+- [output prefix]ProportionEstimatek.txt contains diagnostics about the convergence of the proportion parameter
+- [output prefix]BranchEstimatek.txt contains diagnostics about the convergence of the branch position parameter
+You can plot soibeans results with two different scripts. Again please create and activate the conda environment first:
+```
+conda env create -f ~/course/data/vgan/bin/soibean.yml
+conda activate soibean
+Rscript ~/course/data/vgan/share/vgan/plottingScripts/soibeanPlotk.R [output prefix]
+Rscript ~/course/data/vgan/share/vgan/plottingScripts/soibeanPlots.R ~/course/data/soibean_dir/tree_dir/[taxon name].new.dnd [output prefix]Resultskc.mcmc 
+```
+For more details and command options please find a complete [README.md](http://README.md) for both euka and soibean here: 
+https://github.com/grenaud/vgan
 ...
 
 # Phylogenetic placement tutorial

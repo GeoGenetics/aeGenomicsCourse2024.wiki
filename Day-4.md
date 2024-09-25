@@ -289,6 +289,9 @@ bamcov -w 0 -m IMGVR_UViG_3300027782_000260.bam
 
 
 
+
+
+
 ## Session 4 | Damage
 
 No that we have our set of refined references, is time to authenticate them, this means to look for [damage](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3685887/) patterns. We recently developed a new method that can estimate damage over thousands of taxa (LCA mode), references (local mode) or provide a global estimate (global mode).

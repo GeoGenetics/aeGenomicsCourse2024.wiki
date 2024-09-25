@@ -58,7 +58,7 @@ MEM=$(loglog.sh seed=1234 k=17 in=data/fq/PRI-TJPGK-CATN-160-162.fq.gz ignorebad
 
 tadpole.sh -Xmx10G \
     k=17 \
-    in=data/fastq/PRI-TJPGK-CATN-160-162.fq.gz \
+    in=data/fq/PRI-TJPGK-CATN-160-162.fq.gz \
     out=PRI-TJPGK-CATN-160-162.extended.fq.gz \
     mode=extend \
     ibb=f \
@@ -157,7 +157,7 @@ sambamba markdup -r -t 5 -p PRI-TJPGK-CATN-160-162.sorted.bam PRI-TJPGK-CATN-160
 At this point, duplicates are defined by the alignment position of the reads.
 
 
-Then we reassign reads to the reference they belong using an E-M algorithm that takes into account the alignment score. 
+Then we reassign reads to the reference they (most likely) belong using an E-M algorithm that takes into account the alignment score. 
 
 ```bash
 filterBAM reassign \
@@ -266,6 +266,22 @@ And... what are the -b and -B accounting for?
 
 <br />
 
+Lastly, we perform an LCA analysis using the reads that passed the filtering criteria and estimate the taxonomic abundances:
+
+```bash
+filterBAM lca \
+    --bam PRI-TJPGK-CATN-160-162.filtered.bam \
+    -r data/misc/aegenomics.db.len.map \
+    -m "8G" \
+    -t 5 \
+    --names data/taxonomy/names.dmp \
+    --nodes data/taxonomy/nodes.dmp \
+    --acc2taxid data/taxonomy/acc2taxid.map.gz \
+    --lca-summary PRI-TJPGK-CATN-160-162.lca-summary.tsv.gz \
+    --stats PRI-TJPGK-CATN-160-162.stats-filtered.tsv.gz
+```
+
+
 Let's deactivate the `mapping` environment:
 
 ```bash
@@ -310,7 +326,7 @@ bamcov -w 0 -m IMGVR_UViG_3300027782_000260.bam
 
 ## Session 4 | Damage
 
-No that we have our set of refined references, is time to authenticate them, this means to look for [damage](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3685887/) patterns. We recently developed a new method that can estimate damage over thousands of taxa (LCA mode), references (local mode) or provide a global estimate (global mode).
+Now that we have our set of refined references, is time to authenticate them, this means to look for [damage](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3685887/) patterns. We recently developed a new method that can estimate damage over thousands of taxa (LCA mode), references (local mode) or provide a global estimate (global mode).
 
 Let's first activate the needed environment: 
 
@@ -318,16 +334,22 @@ Let's first activate the needed environment:
 conda activate metaDMG
 ```
 
-We will use the local mode approach which allows retrieving damage estimates for the references present in the bam file. For this, we first run the <b>getdamage</b> command. This will create the mismatch matrices which we be use as an input of the <b>dfit</b> function.
+We will use the LCA mode which allows us retrieving damage estimates for the different taxonomic levels across the tree structure. For this, we first run the <b>lca</b> command. This will create multiple objects as an lca file, the mismatch matrices which we be use as an input of the <b>dfit</b> function, and multiple stats.
 
 
 ```bash
-metaDMG-cpp getdamage PRI-TJPGK-CATN-160-162.filtered.bam \
+metaDMG-cpp lca \
+    --bam PRI-TJPGK-CATN-160-162.filtered.bam \
     --out_prefix PRI-TJPGK-CATN-160-162 \
     --threads 5 \
-    --min_length 30 \
-    --print_length 25 \
-    --run_mode 1
+    --names data/taxonomy/names.dmp \
+    --nodes data/taxonomy/nodes.dmp \
+    --acc2tax data/taxonomy/acc2taxid.map.gz \
+    --fix_ncbi 0 \
+    --how_many 25 \
+    --sim_score_low 0.92 \
+    --weight_type 1 \
+    --out_prefix PRI-TJPGK-CATN-160-162
 ```
 
 Next, we run the dfit function which performs numerical optimization of the deamination frequencies based on the mismatch matrix (PRI-TJPGK-CATN-160-162.bdamage.gz) to estimate four parameters: A,q,c,phi. 

@@ -128,6 +128,9 @@ soibean outputs a seperate file per chain per k (estimated number of source) the
 - [output prefix]Diagnosticsk0.txt contains MCMC diagnostics about the convergence
 - [output prefix]ProportionEstimatek.txt contains diagnostics about the convergence of the proportion parameter
 - [output prefix]BranchEstimatek.txt contains diagnostics about the convergence of the branch position parameter
+
+At the end of the day you can set soibean to run with increased iterations and burnin, try --iter 10000 --burnin 1500. But note the more iterations and burnin cycles you add the longer the processing and computational load.
+
 You can plot soibeans results with two different scripts. Again please create and activate the conda environment first:
 ```
 conda env create -f ~/course/data/vgan/bin/soibean.yml

@@ -364,6 +364,8 @@ metaDMG-cpp dfit PRI-TJPGK-CATN-160-162.bdamage.gz \
     --out_prefix PRI-TJPGK-CATN-160-162
 ```
 
+Lastly, we run the aggregate function to obtain some lca statistics through the tree structure:
+
 ```bash
 metaDMG-cpp aggregate \
     PRI-TJPGK-CATN-160-162.bdamage.gz \

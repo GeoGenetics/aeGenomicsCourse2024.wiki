@@ -360,9 +360,19 @@ metaDMG-cpp dfit PRI-TJPGK-CATN-160-162.bdamage.gz \
     --bam PRI-TJPGK-CATN-160-162.filtered.bam \
     --showfits 2 \
     --seed 1234 \
-    --nbootstrap 10 \
+    --nbootstrap 3 \
     --out_prefix PRI-TJPGK-CATN-160-162
 ```
+
+```bash
+metaDMG-cpp aggregate \
+    PRI-TJPGK-CATN-160-162.bdamage.gz \
+    --lcastat PRI-TJPGK-CATN-160-162.lca.stat.gz \
+    --names data/taxonomy/names.dmp \
+    --nodes data/taxonomy/nodes.dmp \
+    -o PRI-TJPGK-CATN-160-162
+```
+
 
 ```bash
 conda deactivate metaDMG

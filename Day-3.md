@@ -150,7 +150,7 @@ Unfortunately we couldn't get quicksand to run on the virtual machines, so I ran
 
 ```
 conda activate env2
-conda install kallisto=0.50
+mamba install kallisto=0.50
 
 qsdir=~/course/data/day3/results/quicksand
 refdir=~/course/data/day3/db/refseq_mtdna_genomes_byfam

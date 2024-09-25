@@ -29,7 +29,6 @@
   - [Soybean](Day-3#soibean---species-specific-taxonomic-classification-and-abundance-estimation)
   - [Phylogenetic placement](Day-3#phylogenetic-placement-tutorial)
   - [Quicksand/kallisto](Day-3#quicksand-and-kallisto-analysis)
-  - [Population genomics](Day-3)
 - [Day 4](Day-4)
   - [Session 1](Day-4#session-1-setting-the-stage)
   - [Session 2](Day-4#session-2--extension-dereplication-and-mapping)

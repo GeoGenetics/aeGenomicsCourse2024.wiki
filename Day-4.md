@@ -44,7 +44,7 @@ extension -> dereplication -> mapping -> reassign -> filtering -> damage estimat
 One of the first steps we do is to extend the reads by doing very gentle assemblies, but before proceeding let's get some statistics for our fastQ files:
 
 ```bash
-seqkit stats -j 5 -T data/fastq/PRI-TJPGK-CATN-160-162.fq.gz | csvtk -t pretty
+seqkit stats -j 5 -T data/fq/PRI-TJPGK-CATN-160-162.fq.gz | csvtk -t pretty
 ```
 
 > ℹ️ seqkit, csvtk and taxonkit are very useful tools. Check them at https://bioinf.shenwei.me/
@@ -53,7 +53,7 @@ And extend the reads using bbmap. We will need to do two different steps, first 
 
 
 ```bash
-MEM=$(loglog.sh seed=1234 k=17 in=data/fastq/PRI-TJPGK-CATN-160-162.fq.gz ignorebadquality 2> >(grep Cardinality) \
+MEM=$(loglog.sh seed=1234 k=17 in=data/fq/PRI-TJPGK-CATN-160-162.fq.gz ignorebadquality 2> >(grep Cardinality) \
     | awk -vP=0.5 -vB=16 -vH=3 '{{print int( (((B*H)/8)*$2)/P )}}')
 
 tadpole.sh -Xmx10G \
@@ -85,7 +85,7 @@ seqkit rmdup -j 5 -s -o PRI-TJPGK-CATN-160-162.extended.derep.fq.gz PRI-TJPGK-CA
 Before mapping, we will get the original reads using the extended-dereplicated as a guide. Although we could use this set of reads for mapping, at the moment we prefer not to (any ideas why?):
 
 ```bash
-filterbyname.sh in=data/fastq/PRI-TJPGK-CATN-160-162.fq.gz out=PRI-TJPGK-CATN-160-162.mapping.fastq.gz names=PRI-TJPGK-CATN-160-162.extended.derep.fq.gz threads=5 overwrite=t include=t
+filterbyname.sh in=data/fq/PRI-TJPGK-CATN-160-162.fq.gz out=PRI-TJPGK-CATN-160-162.mapping.fastq.gz names=PRI-TJPGK-CATN-160-162.extended.derep.fq.gz threads=5 overwrite=t include=t
 ```
 
 So finally we have the reads we can use for mapping. Although we use Bowtie2 we follow a slightly different strategy for mapping. First let's activate the conda environment that we need:
@@ -143,18 +143,17 @@ super sensitive, but ~20X slower (Reduce -L if you want to be more sensitive): <
 Now we have the reads mapped and ready for the next step!
 
 
-## Session 3 | Reassign and Filtering
+## Session 3 | Reassign, filtering and LCA. 
 
-Now is time to process the BAM file, filter out references with uneven coverages and estimate multiple metrics, including taxonomic abundances.
+Now is time to process the BAM file, filter out references with uneven coverages and estimate multiple metrics -including taxonomic abundances- and estimate the LCA. 
 
-First we will remove duplicates from the BAM files:
-
-And we will use sambamba to remove duplicates. Sambamba has similar heuristics than Picard, but is way faster:
+First we will remove duplicates from the BAM files with sambamba, which similar heuristics than Picard, but is way faster:
 
 
 ```bash
 sambamba markdup -r -t 5 -p PRI-TJPGK-CATN-160-162.sorted.bam PRI-TJPGK-CATN-160-162.sorted.rmdup.bam
 ```
+
 At this point, duplicates are defined by the alignment position of the reads.
 
 
@@ -178,26 +177,42 @@ filterBAM reassign \
 <div class="highlight highlight-source-shell notranslate position-relative overflow-auto" dir="auto">
 <pre>
 
-Found 2,689 reference sequences
-BAM file looks good.
-Resolving multi-mapping reads...
-Loading BAM file
-IO Threads: 1 | Processing Threads: 5
-Found 2,689 reference sequences
-Removing references with less than 3 reads...
-Kept 56,487,020 alignments                 
-Keeping 2,623 references
+INFO ::: 2024-09-25 20:29:30 ::: Using filterBAM version: 1.6.1
+INFO ::: 2024-09-25 20:29:30 ::: Temporary directory: /home/ta-4/course/wdir/day4/tmpeh3_2i6w
+INFO ::: 2024-09-25 20:29:30 ::: Checking BAM file status
+INFO ::: 2024-09-25 20:29:30 ::: ::: Found 2,689 reference sequences
+INFO ::: 2024-09-25 20:29:30 ::: ::: BAM file looks good.
+INFO ::: 2024-09-25 20:29:30 ::: Resolving multi-mapping reads...
+INFO ::: 2024-09-25 20:29:30 ::: ::: Loading BAM file
+INFO ::: 2024-09-25 20:29:30 ::: ::: IO Threads: 1 | Processing Threads: 5
+INFO ::: 2024-09-25 20:29:30 ::: ::: Found 2,689 reference sequences
+INFO ::: 2024-09-25 20:29:30 ::: ::: Removing references with less than 3 reads...
+INFO ::: 2024-09-25 20:29:30 ::: ::: Kept 11,265,278 alignments                 
+INFO ::: 2024-09-25 20:29:30 ::: ::: Keeping 1,508 references
+INFO ::: 2024-09-25 20:29:30 ::: ::: Creating reference chunks with uniform read amounts...
+INFO ::: 2024-09-25 20:29:30 ::: ::: ::: Created 5 chunks                       
+INFO ::: 2024-09-25 20:29:30 ::: ::: Extracting reads from BAM file...
+INFO ::: 2024-09-25 20:29:50 ::: ::: Collecting results...                      
+INFO ::: 2024-09-25 20:29:57 ::: ::: ::: Removed 0 references without alignments
+INFO ::: 2024-09-25 20:29:57 ::: ::: Indexing references...
+INFO ::: 2024-09-25 20:29:57 ::: ::: Indexing reads...
+INFO ::: 2024-09-25 20:30:06 ::: ::: Allocating data...
+INFO ::: 2024-09-25 20:30:14 ::: ::: References: 1,508 | Reads: 2,237,078 | Alignments: 10,930,074
 
 (...)
 
-Iter: 1 - R: (removed alignments on the iteration) 44,750,470 | U: (remaining unique mapping reads) 933,240 | NU: 1,441,255 | L: (remaining alingments) 10,274,358
+Iter: n - R = removed alignments on the iteration; U = remaining unique mapping reads; NU = ; L = remaining alignments
 
 (...)
 
-Iter: 17 - R: (removed alignments on the iteration) 0 | U: (remaining unique mapping reads) 3,052,259 | NU: 3,054,882 | L: (remaining alingments) 3,052,403
-::: No more alignments to remove. Stopping.
-References: 1,321 | Reads: 3,052,331 | Alignments: 3,052,403
-Unique mapping reads: 3,052,259 | Multimapping reads: 72
+INFO ::: 2024-09-25 20:31:00 ::: ::: ::: No more alignments to remove. Stopping.
+INFO ::: 2024-09-25 20:31:01 ::: ::: References: 498 | Reads: 2,237,078 | Alignments: 2,237,092
+INFO ::: 2024-09-25 20:31:01 ::: ::: Unique mapping reads: 2,237,064 | Multimapping reads: 14
+INFO ::: 2024-09-25 20:31:01 ::: ::: Mapping back indices...
+INFO ::: 2024-09-25 20:31:02 ::: ::: Calculating reads per subject...
+INFO ::: 2024-09-25 20:31:03 ::: ::: Removing references with less than 3...
+INFO ::: 2024-09-25 20:31:03 ::: ::: Total refs/reads combination: 2,237,021
+INFO ::: 2024-09-25 20:31:03 ::: ::: Total references: 437
 
 (...)
 
@@ -224,6 +239,7 @@ filterBAM filter \
     -n 100 \
     -b 0.75 \
     -B 0.01 \
+    -e 0.6
     -t 5 \
     --sort-memory 8G \
     --include-low-detection \

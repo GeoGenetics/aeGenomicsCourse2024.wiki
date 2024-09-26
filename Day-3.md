@@ -133,8 +133,12 @@ At the end of the day you can set soibean to run with increased iterations and b
 
 You can plot soibeans results with two different scripts. Again please create and activate the conda environment first:
 ```
+conda config --set channel_priority flexible
+
 conda env create -f ~/course/data/vgan/bin/soibean.yml
+
 conda activate soibean
+
 Rscript ~/course/data/vgan/share/vgan/plottingScripts/soibeanPlotk.R [output prefix]
 Rscript ~/course/data/vgan/share/vgan/plottingScripts/soibeanPlots.R ~/course/data/soibean_dir/tree_dir/[taxon name].new.dnd [output prefix]Resultskc.mcmc 
 ```

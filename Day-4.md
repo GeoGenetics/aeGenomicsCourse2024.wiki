@@ -239,7 +239,7 @@ filterBAM filter \
     -n 100 \
     -b 0.75 \
     -B 0.01 \
-    -e 0.6
+    -e 0.6 \
     -t 5 \
     --sort-memory 8G \
     --include-low-detection \

@@ -358,9 +358,11 @@ Next, we run the dfit function which performs numerical optimization of the deam
 
 ```bash 
 metaDMG-cpp dfit PRI-TJPGK-CATN-160-162.bdamage.gz \
+    --names data/taxonomy/names.dmp \
+    --nodes data/taxonomy/nodes.dmp \
     --threads 5 \
-    --bam PRI-TJPGK-CATN-160-162.filtered.bam \
     --showfits 2 \
+    --nopt 5 \
     --seed 1234 \
     --nbootstrap 3 \
     --out_prefix PRI-TJPGK-CATN-160-162

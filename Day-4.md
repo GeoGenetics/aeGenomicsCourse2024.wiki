@@ -201,7 +201,7 @@ INFO ::: 2024-09-25 20:30:14 ::: ::: References: 1,508 | Reads: 2,237,078 | Alig
 
 (...)
 
-Iter: n - R = removed alignments on the iteration; U = remaining unique mapping reads; NU = ; L = remaining alignments
+Iter: n - R = removed alignments on the iteration; U = remaining unique mapping reads; NU = new unique reads; L = remaining alignments
 
 (...)
 

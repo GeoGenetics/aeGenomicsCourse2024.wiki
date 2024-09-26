@@ -350,6 +350,8 @@ metaDMG-cpp lca \
     --sim_score_low 0.92 \
     --weight_type 1 \
     --out_prefix PRI-TJPGK-CATN-160-162
+
+mv PRI-TJPGK-CATN-160-162.stat.gz PRI-TJPGK-CATN-160-162.lca.stat.gz
 ```
 
 Next, we run the dfit function which performs numerical optimization of the deamination frequencies based on the mismatch matrix (PRI-TJPGK-CATN-160-162.bdamage.gz) to estimate four parameters: A,q,c,phi. 

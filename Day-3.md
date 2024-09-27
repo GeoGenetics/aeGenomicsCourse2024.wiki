@@ -93,8 +93,24 @@ The extracted fastq can be used to identify the contributing species with soibea
 cd ~/course/wdir/day3/
 mkdir soibean_dir
 cd soibean_dir
+wget https://raw.githubusercontent.com/grenaud/vgan/refs/heads/main/share/vgan/plottingScripts/soibeanPlots.R
+wget https://raw.githubusercontent.com/grenaud/vgan/refs/heads/main/share/vgan/plottingScripts/soibean.yml
 wget -nc --no-parent -P . ftp://ftp.healthtech.dtu.dk:/public/soibean_files/*
 cp -r ~/course/data/vgan/share/vgan/soibean_dir/tree_dir/ tree_dir
+```
+
+Delete your old conda environment (in case you have one) and reinstall using the new yml file:
+```
+conda env remove --name soibean
+conda env create -f soibean.yml
+conda activate soibean
+```
+You can now plot with the updated plotting script:
+```
+Rscript soibeanPlots.R ~/course/wdir/day3/soibean_dir/tree_dir/[chosen taxon].new.dnd [output prefix]Result10.mcmc
+```
+
+
 ```
 soibean does not work on the entire soibean_db.og graph, but only on a user chosen subgraph. We need to extract a subgraph for a detected taxon. For a list of detected taxa and the correct name to use, have a look in the ```[output prefix]_detected.tsv``` file from euka. 
 To extract a subgraph we need to go through the following steps:

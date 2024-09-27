@@ -110,10 +110,9 @@ You can now plot with the updated plotting script:
 Rscript soibeanPlots.R ~/course/wdir/day3/soibean_dir/tree_dir/[chosen taxon].new.dnd [output prefix]Result10.mcmc
 ```
 
-
-```
-soibean does not work on the entire soibean_db.og graph, but only on a user chosen subgraph. We need to extract a subgraph for a detected taxon. For a list of detected taxa and the correct name to use, have a look in the ```[output prefix]_detected.tsv``` file from euka. 
+soibean does not work on the entire soibean_db.og graph, but only on a user chosen subgraph. We need to extract a subgraph for a detected taxon. For a list of detected taxa and the correct name to use, have a look in the [output prefix]_detected.tsv file from euka. 
 To extract a subgraph we need to go through the following steps:
+
 ```
 cd ~/course/wdir/day3/soibean_dir/
 wget -O make_graph_files.sh https://raw.githubusercontent.com/grenaud/vgan/refs/heads/main/share/vgan/soibean_dir/make_graph_files.sh

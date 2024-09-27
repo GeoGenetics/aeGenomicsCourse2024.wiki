@@ -105,10 +105,6 @@ conda env remove --name soibean
 conda env create -f soibean.yml
 conda activate soibean
 ```
-You can now plot with the updated plotting script:
-```
-Rscript soibeanPlots.R ~/course/wdir/day3/soibean_dir/tree_dir/[chosen taxon].new.dnd [output prefix]Result10.mcmc
-```
 
 soibean does not work on the entire soibean_db.og graph, but only on a user chosen subgraph. We need to extract a subgraph for a detected taxon. For a list of detected taxa and the correct name to use, have a look in the [output prefix]_detected.tsv file from euka. 
 To extract a subgraph we need to go through the following steps:
@@ -149,13 +145,15 @@ At the end of the day you can set soibean to run with increased iterations and b
 You can plot soibeans results with two different scripts. Again please create and activate the conda environment first:
 ```
 conda config --set channel_priority flexible
-
 conda env create -f ~/course/data/vgan/bin/soibean.yml
-
 conda activate soibean
+```
 
-Rscript ~/course/data/vgan/share/vgan/plottingScripts/soibeanPlotk.R [output prefix]
-Rscript ~/course/data/vgan/share/vgan/plottingScripts/soibeanPlots.R ~/course/data/soibean_dir/tree_dir/[taxon name].new.dnd [output prefix]Resultskc.mcmc 
+You can now plot with the updated plotting script:
+
+```
+Rscript soibeanPlotk.R [output prefix]
+Rscript soibeanPlots.R ~/course/wdir/day3/soibean_dir/tree_dir/[chosen taxon].new.dnd [output prefix]Result10.mcmc
 ```
 For more details and command options please find a complete [README.md](http://README.md) for both euka and soibean here: 
 https://github.com/grenaud/vgan

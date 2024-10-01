@@ -17,18 +17,10 @@ samtools view PRI-TJPGK-CATN-26-28.aegenomics.db3.bam | head -40
 
 One of the more recent tools that have been developed are bam-filter. As the name indicates it is a tool that is designed to filter bam files based on the different statistics. But before we dig into it, lets have a look at the github repo and familiarize ourselves with its capabilities, especially the BAMfilter filter stats. (OBS the reassign and lca options are still being tested especially for eukaryotic data).
 
-```
-tmux
-ll *fq.gz | awk '{print $9}' | cut -f1 -d. > sample.list
-conda activate env2
-while read -r line
-do
-arr=($line)
-filterBAM filter -m 8G -t 5 -n 1 -A 92 -a 95 -N --bam $line.bam --stats $line.stats.tsv.gz --stats-filtered $line.stats-filtered.tsv.gz --bam-filtered $line.filtered.bam --include-low-detection &> $line.bam-filter.log
-done < sample.list
-```
 Please discuss in your group; (i) what options were flagged in the command above? Try and identify options that could be useful to set for obtaining a bam file with reads to references that have higher likelihood of being true? 
 
+
+### ngsDMG 0r metaDMG
 
 Once done lets run the lca, make a loop that loops over all files
 ```
@@ -55,7 +47,7 @@ Explore key statistics using R, make a few plots of the values that you find int
 
 Lets fit the observations to the damage model in metaDMG (?ngsDMG?)
 ```
-metaDMG-cpp dfit {}.aegenomics.db3.filtered.bdamage.gz --threads 4 --names ~/course/data/day4/taxonomy/names.dmp --acc2tax ~/course/data/day1/taxonomy/acc2taxid.map2.gz --showfits 2 --nopt 10 --nbootstrap 20 --doboot 1 --seed 1234 --lib ds --out output.file
+metaDMG-cpp dfit {}.aegenomics.db3.filtered.bdamage.gz --threads 4 --names ~/course/data/day4/taxonomy/names.dmp --showfits 2 --nopt 10 --nbootstrap 20 --doboot 1 --seed 1234 --lib ds --out output.file
 ```
 
 And lets aggregate (merge) the lca stats with the fitted stats

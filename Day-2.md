@@ -24,10 +24,18 @@ Please discuss in your group; (i) what options were flagged in the command above
 
 Once done lets run the lca, make a loop that loops over all files
 ```
+tmux --attach
+
 conda activate metaDMG
+
+while read -r line 
+do 
+arr=($line)
+sample=${arr[0]}
 metaDMG-cpp lca --names ~/course/data/day4/taxonomy/names.dmp --nodes ~/course/data/day4/taxonomy/nodes.dmp --acc2tax ~/course/data/day1/taxonomy/acc2taxid.map2.gz --sim_score_low 0.95 --sim_score_high 1.0 --how_many 30 --weight_type 1 --fix_ncbi 0 --threads 4 --bam $sample.filtered.bam --out_prefix $sample.filtered
 metaDMG-cpp dfit {}.filtered.bdamage.gz --threads 4 --names ~/course/data/day4/taxonomy/names.dmp --showfits 2 --nopt 10 --nbootstrap 20 --doboot 1 --seed 1234 --lib ds --out $sample
 metaDMG-cpp aggregate $sample.filtered.bdamage.gz --nodes ~/course/data/day4/taxonomy/nodes.dmp --names ~/course/data/day4/taxonomy/names.dmp --lcastat $sample.stat.gz --dfit $sample.dfit.gz
+done < sample.list
 ```
 
 go out of the screen and now we make one table with all results from bam-filter, with only one header

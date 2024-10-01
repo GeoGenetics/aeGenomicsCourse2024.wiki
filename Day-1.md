@@ -317,7 +317,8 @@ ln -s ~/course/data/shared/fastq/*fq.gz ~/course/wdir/mapping/
 5. write all commands in your GitHub repo by accepting the classroom assignment, with comments explaining what each step does. And push the changes to finalise the assignment.
 6. if time permits you could also add the read length extraction and even a plot perhaps? 
 
-Mapping and filtering cheat loop!
+
+### Mapping and filtering cheat loop!
 
 Lets run a loop deduplicating, mapping and filtering. We will work more in-depth with the filtering tomorrow. 
  

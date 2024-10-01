@@ -153,14 +153,28 @@ Do you know any of these? Let's check the willow family "Salicaceae", using grep
 zcat PRI-TJPGK-CATN-26-28.filtered.lca.gz | grep 'Salicaceae' | head -10
 ```
 Note, that the reads here are classified at different taxonomic levels.
-We can also grep out the Ursidae family.
+We can also grep out the metazoan e.g. animals.
 
 ```
-zcat PRI-TJPGK-CATN-96-98.lca.gz | grep 'Ursidae' | cut -f 14 -d: | sort | uniq -c
+zcat PRI-TJPGK-CATN-26-28.filtered.lca.gz | grep 'Metazoa' | cut -f 14 -d: | sort | uniq -c
 
 ```
+that looks like this
+```
+zcat PRI-TJPGK-CATN-26-28.filtered.lca.gz | grep 'Metazoa' | cut -f 14 -d: | sort | uniq -c
+   6756 "c__Mammalia"
+    119 "f__Elephantidae"
+   2327 "f__Hominidae"
+      3 "g__Loxodonta"
+      3 "k__Metazoa"
+    906 "l__Opisthokonta"
+    333 "o__Proboscidea"
+    556 "p__Chordata"
+```
 
-Do you know this family? If not perhaps try and google it? You can also use other resources like [gbif.org](https://www.gbif.org/). 
+
+
+What does this tell you? Do you know these taxonomic levels? If not perhaps try and google it? You can also use other resources like [gbif.org](https://www.gbif.org/) to check for plant and animal geographical distributions. 
 
 Now we don't know if all these taxa are ancient or not, just that the reads are unique to the given level, within the similarity thresholds set. But to do the mapDamage exercise for each of these 505 species in this sample (and that is a low count compared to what you can classify in a given sample) would take a lot of time, first finding, downloading, indexing, mapping the uniquely classified reads to each corresponding genomes will take a looooooooong time. And then you will need to do this for all your samples, just to filter away taxa that show now damage, DNA fragmentation or have too few reads for this ancient DNA authentication. 
 
@@ -186,7 +200,7 @@ do
     zcat "$file" | tail -n +3 | cut -f 3 | sort | uniq -c | sed 1d | awk -v id="$id" '{print id "," $2 "," $1}' >> long_table.csv
 
     # Generate a scatterplot of the data using ggplot2
-    Rscript -e "library(ggplot2); data <- read.csv('long_table.csv', header=FALSE, col.names=c('ID', 'Readlength', 'Count')); data <- na.omit(data); myplot <- ggplot(data, aes(x=Readlength, y=Count)) + geom_point() + facet_wrap(~ID, ncol = 2, scales = 'free_y')
+    Rscript -e "library(ggplot2); data <- read.csv('long_table.csv', header=TRUE, col.names=c('ID', 'Readlength', 'Count')); data <- na.omit(data); myplot <- ggplot(data, aes(x=Readlength, y=Count)) + geom_point() + facet_wrap(~ID, ncol = 2, scales = 'free_y')
 ggsave('readlength_distributionTotal.pdf', myplot, width = 20, height = 20)"
 done 
 ```
@@ -198,19 +212,19 @@ echo "ID,Category,Readlength,Count" > long_table2.csv
 for file in *lca.gz
 do
     # Extract the ID from the input filename
-    id=$(basename "$file" .lca.gz)
+    id=$(basename "$file" .filtered.lca.gz)
 
     # Sort and count the unique numbers in the file, skip first line, and append to long_table.csv
-    zcat "$file"  | grep -e 'Archaea' | cut -d':' -f9 | sort -n | uniq -c | sed 1d | awk -v id="$id" '{print id "," "Archaea" "," $2 "," $1 }' >> Archaea_long_table.csv
-    zcat "$file"  | grep -e 'Bacteria' -e 'bacteria' | cut -d':' -f9 | sort -n | uniq -c | sed 1d | awk -v id="$id" '{print id "," "Bacteria" "," $2 "," $1 }' >> Bacteria_long_table.csv
-    zcat "$file"  | grep -e 'Viridiplantae' | cut -d':' -f9 | sort -n | uniq -c | sed 1d | awk -v id="$id" '{print id "," "Viridiplantae" "," $2 "," $1 }' >> Viridiplantae_long_table.csv
-    zcat "$file"  | grep -e 'Virus' | cut -d':' -f9 | sort -n | uniq -c | sed 1d | awk -v id="$id" '{print id "," "Virus" "," $2 "," $1 }' >> Virus_long_table.csv
-    zcat "$file"  | grep -e 'Metazoa' | cut -d':' -f9 | sort -n | uniq -c | sed 1d | awk -v id="$id" '{print id "," "Metazoa" "," $2 "," $1 }' >> Metazoa_long_table.csv
+    zcat "$file"  | grep -e 'Archaea' | cut -f 3 | sort -n | uniq -c | sed 1d | awk -v id="$id" '{print id "," "Archaea" "," $2 "," $1 }' >> Archaea_long_table.csv
+    zcat "$file"  | grep -e 'Bacteria' -e 'bacteria' | cut -f 3 | sort -n | uniq -c | sed 1d | awk -v id="$id" '{print id "," "Bacteria" "," $2 "," $1 }' >> Bacteria_long_table.csv
+    zcat "$file"  | grep -e 'Viridiplantae' | cut -f 3 | sort -n | uniq -c | sed 1d | awk -v id="$id" '{print id "," "Viridiplantae" "," $2 "," $1 }' >> Viridiplantae_long_table.csv
+    zcat "$file"  | grep -e 'Virus' | cut -f 3 | sort -n | uniq -c | sed 1d | awk -v id="$id" '{print id "," "Virus" "," $2 "," $1 }' >> Virus_long_table.csv
+    zcat "$file"  | grep -e 'Metazoa' | cut -f 3 | sort -n | uniq -c | sed 1d | awk -v id="$id" '{print id "," "Metazoa" "," $2 "," $1 }' >> Metazoa_long_table.csv
     # Create a long table of all long tables
     cat Archaea_long_table.csv Bacteria_long_table.csv Viridiplantae_long_table.csv Virus_long_table.csv Metazoa_long_table.csv >> long_table2.csv
 
     # Generate a scatterplot of the data using ggplot2
-    Rscript -e "library(ggplot2);library(viridisLite); data <- read.csv('long_table2.csv'); plot <- ggplot(data, aes(x = Readlength, y = Count, fill = Category)) + geom_area(alpha = 0.8) + scale_fill_viridis_d() + facet_wrap(~ID, scales = 'free_y', ncol = 2) + labs(x = 'Read Length', y = 'Count', title = 'Read Length Distribution by Category') + theme(plot.title = element_text(hjust = 0.5)); ggsave('readlength_distributionPerKingdom.pdf', plot, width = 5, height = 7)"
+    Rscript -e "library(ggplot2);library(viridisLite); data <- read.csv('long_table2.csv'); plot <- ggplot(data, aes(x = Readlength, y = Count, fill = Category)) + geom_area(alpha = 0.8) + scale_fill_viridis_d() + facet_wrap(~ID, scales = 'free_y', ncol = 2) + labs(x = 'Read Length', y = 'Count', title = 'Read Length Distribution by Category') + theme(plot.title = element_text(hjust = 0.5)); ggsave('readlength_distributionPerKingdom.pdf', plot, width = 13, height = 20)"
 done
 
 ```

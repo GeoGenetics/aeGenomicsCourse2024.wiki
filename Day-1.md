@@ -336,9 +336,10 @@ conda activate env2
 while read -r line 
 do 
 arr=($line)
-vsearch --fastx_uniques $line.fq.gz --fastqout $line.vs.fq --minseqlength 30 --strand both
-bowtie2 --threads 12 -k 100 -x ~/course/data/day1/db/aegenomics.db3 -U $line.vs.fq --no-unal | samtools view -bS - > $line.bam &> $line.bt2.log
-filterBAM filter -m 8G -t 12 -n 3 -A 92 -a 95 -N --bam $line.bam --stats $line.stats.tsv.gz --stats-filtered $line.stats-filtered.tsv.gz --bam-filtered $line.filtered.bam --include-low-detection &> $line.bam-filter.log
+sample=${arr[0]}
+vsearch --fastx_uniques $sample.fq.gz --fastqout $sample.vs.fq --minseqlength 30 --strand both
+bowtie2 --threads 5 -k 100 -x ~/course/data/day1/db/aegenomics.db3 -U $sample.vs.fq --no-unal | samtools view -bS - > $sample.bam 2> $sample.bam.log
+filterBAM filter -m 8G -t 5 -n 3 -A 92 -a 95 -N --bam $sample.bam --stats $sample.stats.tsv.gz --stats-filtered $sample.stats-filtered.tsv.gz --bam-filtered $sample.filtered.bam --include-low-detection &> $sample.bam-filter.log
 done < sample.list
 ```
 

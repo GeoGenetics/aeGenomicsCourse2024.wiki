@@ -22,10 +22,15 @@ Please discuss in your group; (i) what options were flagged in the command above
 
 ### ngsDMG or metaDMG
 
-Once done lets run the lca, make a loop that loops over all files
+Once done with the bam-filter, lets run metaDMG (ngsDMG) before we dig into the results of the bam-filter output.
+So we run a loop over all files, that takes the files through first the lca algorithm, then fitting the damage using dfit and the merging the two output (aggregate) thus we end up with a taxa, with number of reads uniquely classified and the connected statistics such as, damage, gc, readlength etc. More on this later, we set this running so it can finish in the background while we take a look at the bam-filter stats file.
+
+First attach to the screen from yesterday, or alternatively make a new (see day1). 
 ```
 tmux --attach
-
+```
+Run the metaDMG-cpp commands
+```
 conda activate metaDMG
 
 while read -r line 
@@ -38,13 +43,19 @@ metaDMG-cpp aggregate $sample.filtered.bdamage.gz --nodes ~/course/data/day4/tax
 done < sample.list
 ```
 
+Detach from a session
+Inside tmux, press:
+```
+Ctrl + b, d
+```
+
+
+
 go out of the screen and now we make one table with all results from bam-filter, with only one header
 
 ```
-for file in  *.stats-filtered.tsv.gz ;  do echo "$file"; zcat "$file" | tail -n +2 | awk -v filename="$file" '{print filename "\t" $0}' >> bam-filter_stats.tmp ;  done
-
-zcat  PRI-TJPGK-CATN-26-28.*.stats-filtered.tsv.gz | head -1 > bam-filter_header.tsv
-
+for file in  *.stats.tsv.gz ;  do echo "$file"; zcat "$file" | tail -n +2 | awk -v filename="$file" '{print filename "\t" $0}' >> bam-filter_stats.tmp ;  done
+zcat  PRI-TJPGK-CATN-26-28.stats.tsv.gz | head -1 > bam-filter_header.tsv
 cat bam-filter_header.tsv bam-filter_stats.tmp > bam-filter_stats.tsv
 ```
 
@@ -56,14 +67,10 @@ Explore key statistics using R, make a few plots of the values that you find int
 
 
 Lets fit the observations to the damage model in metaDMG (?ngsDMG?)
-```
 
-```
 
 And lets aggregate (merge) the lca stats with the fitted stats
-```
 
-```
 
 Now lets merge the aggregated results from metaDMG and do some damage plots
 ```

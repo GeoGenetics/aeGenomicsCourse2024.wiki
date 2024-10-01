@@ -317,5 +317,52 @@ ln -s ~/course/data/shared/fastq/*fq.gz ~/course/wdir/mapping/
 5. write all commands in your GitHub repo by accepting the classroom assignment, with comments explaining what each step does. And push the changes to finalise the assignment.
 6. if time permits you could also add the read length extraction and even a plot perhaps? 
 
+Mapping and filtering cheat loop!
+
+Lets run a loop deduplicating, mapping and filtering. We will work more in-depth with the filtering tomorrow. 
+ 
+```
+tmux mapping_filtering
+```
+Create a list of all samples
+```
+ll *fq.gz | awk '{print $9}' | cut -f1 -d. > sample.list
+```
+Run all samples through the vsearch, bowtie2 and bam-filter commands.
+
+```
+conda activate env2 
+while read -r line 
+do 
+arr=($line)
+vsearch --fastx_uniques $line.fq.gz --fastqout $line.vs.fq --minseqlength 30 --strand both
+bowtie2 --threads 12 -k 100 -x ~/course/data/day1/db/aegenomics.db3 -U $line.vs.fq --no-unal | samtools view -bS - > $line.bam &> $line.bt2.log
+filterBAM filter -m 8G -t 12 -n 3 -A 92 -a 95 -N --bam $line.bam --stats $line.stats.tsv.gz --stats-filtered $line.stats-filtered.tsv.gz --bam-filtered $line.filtered.bam --include-low-detection &> $line.bam-filter.log
+done < sample.list
+```
+
+#### Basic tmux Commands
+
+Start a new tmux session
+```
+tmux
+```
+Start a new session with a specific name:
+```
+tmux new -s <session-name>
+```
+List tmux sessions
+```
+tmux ls
+```
+Attach to an existing session
+```
+tmux attach -t <session-name>
+```
+Detach from a session
+Inside tmux, press:
+```
+Ctrl + b, d
+```
 
 

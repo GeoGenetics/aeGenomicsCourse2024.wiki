@@ -10,7 +10,7 @@ cd ~/course/wdir/mapping
 We can now explore the alignment files with samtools. Remember you can use the view function in explore the bam/sam file. try to specify the -h and -H options. Notice that samtools log commands at the bottom of the -H (print header only) option. Also, explore a bit the bam file format, and see if you can recognize any of the information in there? You can also try out the -c option which counts the number of alignments in your bamfile.
 
 ```
-samtools view PRI-TJPGK-CATN-26-28.aegenomics.db3.bam | head -40
+samtools view PRI-TJPGK-CATN-26-28.bam | head -40
 ```
 
 ### Bam-filter - summarizing bam-filter statistics 
@@ -20,12 +20,14 @@ One of the more recent tools that have been developed are bam-filter. As the nam
 Please discuss in your group; (i) what options were flagged in the command above? Try and identify options that could be useful to set for obtaining a bam file with reads to references that have higher likelihood of being true? 
 
 
-### ngsDMG 0r metaDMG
+### ngsDMG or metaDMG
 
 Once done lets run the lca, make a loop that loops over all files
 ```
 conda activate metaDMG
-metaDMG-cpp lca --names ~/course/data/day4/taxonomy/names.dmp --nodes ~/course/data/day4/taxonomy/nodes.dmp --acc2tax ~/course/data/day1/taxonomy/acc2taxid.map2.gz --sim_score_low 0.95 --sim_score_high 1.0 --how_many 30 --weight_type 1 --fix_ncbi 0 --threads 4 --bam input.file --out_prefix output.file
+metaDMG-cpp lca --names ~/course/data/day4/taxonomy/names.dmp --nodes ~/course/data/day4/taxonomy/nodes.dmp --acc2tax ~/course/data/day1/taxonomy/acc2taxid.map2.gz --sim_score_low 0.95 --sim_score_high 1.0 --how_many 30 --weight_type 1 --fix_ncbi 0 --threads 4 --bam $sample.filtered.bam --out_prefix $sample.filtered
+metaDMG-cpp dfit {}.filtered.bdamage.gz --threads 4 --names ~/course/data/day4/taxonomy/names.dmp --showfits 2 --nopt 10 --nbootstrap 20 --doboot 1 --seed 1234 --lib ds --out $sample
+metaDMG-cpp aggregate $sample.filtered.bdamage.gz --nodes ~/course/data/day4/taxonomy/nodes.dmp --names ~/course/data/day4/taxonomy/names.dmp --lcastat $sample.stat.gz --dfit $sample.dfit.gz
 ```
 
 go out of the screen and now we make one table with all results from bam-filter, with only one header
@@ -47,12 +49,12 @@ Explore key statistics using R, make a few plots of the values that you find int
 
 Lets fit the observations to the damage model in metaDMG (?ngsDMG?)
 ```
-metaDMG-cpp dfit {}.aegenomics.db3.filtered.bdamage.gz --threads 4 --names ~/course/data/day4/taxonomy/names.dmp --showfits 2 --nopt 10 --nbootstrap 20 --doboot 1 --seed 1234 --lib ds --out output.file
+
 ```
 
 And lets aggregate (merge) the lca stats with the fitted stats
 ```
-metaDMG-cpp aggregate {}.aegenomics.db3.filtered.bdamage.gz --nodes ~/course/data/day4/taxonomy/nodes.dmp --acc2tax ~/course/data/day1/taxonomy/acc2taxid.map2.gz --lcastat output.file.stat.gz --dfit output.file.dfit.gz
+
 ```
 
 Now lets merge the aggregated results from metaDMG and do some damage plots
@@ -95,7 +97,7 @@ metaDMG-cpp lca
 Now this should print near to identical command options as the ngsLCA command. If this works let's set metaDMG lca to run. 
 
 ```
-metaDMG-cpp lca -bam PRI-TJPGK-CATN-26-28.aegenomics.db3.filtered.bam -names ~/course/data/shared/mapping/taxonomy/names.dmp -nodes ~/course/data/shared/mapping/taxonomy/nodes.dmp -acc2tax ~/course/data/shared/mapping/taxonomy/acc2taxid.map.gz -weighttype 1 -fix_ncbi 0 -out PRI-TJPGK-CATN-96-98
+metaDMG-cpp lca -bam PRI-TJPGK-CATN-26-28.filtered.bam -names ~/course/data/shared/mapping/taxonomy/names.dmp -nodes ~/course/data/shared/mapping/taxonomy/nodes.dmp -acc2tax ~/course/data/shared/mapping/taxonomy/acc2taxid.map.gz -weighttype 1 -fix_ncbi 0 -out PRI-TJPGK-CATN-96-98
 ```
 
 Now make a list sorted by time and reversed to print the list of latest files created in the bottom. 
@@ -115,25 +117,25 @@ If there were issues with finding accession numbers, from the reference genomes,
 Now let's have a look at your taxonomic profile for the sample, but zcat'ing the lca output. 
 
 ```
-zcat PRI-TJPGK-CATN-26-28.aegenomics.db3.filtered.lca.gz | head -40
+zcat PRI-TJPGK-CATN-26-28.filtered.lca.gz | head -40
 ```
 
 This output contains per-read classification and each line is a unique read with its own classification. You can have a look at the .lca file format [here](https://github.com/miwipe/ngsLCA#the-output-file-lca-format). Now this is simple text manipulation that will allow you to parse the profile and to further plot this in R or however you usually visualize your data.
 
 Try cutting out the species names
 ```
-zcat PRI-TJPGK-CATN-26-28.aegenomics.db3.filtered.lca.gz | cut -f 8 -d: | head -40
+zcat PRI-TJPGK-CATN-26-28.filtered.lca.gz | cut -f 8 -d: | head -40
 ```
 
 Try cutting out the taxonomic names of lowest taxonomic level each read has been classified to, sort them and count how many reads was classified to each.
 ```
-zcat PRI-TJPGK-CATN-26-28.aegenomics.db3.filtered.lca.gz | tail -n +3 | cut -f 12 -d: | sort | uniq -c
+zcat PRI-TJPGK-CATN-26-28.filtered.lca.gz | tail -n +3 | cut -f 12 -d: | sort | uniq -c
 ```
 
 Do you know any of these? Let's check the willow family "Salicaceae", using grep. 
 
 ```
-zcat PRI-TJPGK-CATN-26-28.aegenomics.db3.filtered.lca.gz | grep 'Salicaceae' | head -10
+zcat PRI-TJPGK-CATN-26-28.filtered.lca.gz | grep 'Salicaceae' | head -10
 ```
 Note, that the reads here are classified at different taxonomic levels.
 We can also grep out the Ursidae family.
@@ -163,7 +165,7 @@ Then we can loop over the lca output and plot the readlength distribution using 
 for file in *lca.gz
 do
     # Extract the ID from the input filename
-    id=$(basename "$file" .aegenomics.db3.filtered.lca.gz)
+    id=$(basename "$file" .filtered.lca.gz)
 
     # Sort and count the unique numbers in the file, skip first line, and append to long_table.csv
     zcat "$file" | tail -n +3 | cut -f 3 | sort | uniq -c | sed 1d | awk -v id="$id" '{print id "," $2 "," $1}' >> long_table.csv

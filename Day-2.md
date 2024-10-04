@@ -11,7 +11,19 @@ We can now explore the alignment files with samtools. Remember you can use the v
 
 ```
 samtools view PRI-TJPGK-CATN-26-28.bam | head -40
+
+samtools view PRI-TJPGK-CATN-26-28.bam | head -40 | awk '{print $10}'
+
+samtools view PRI-TJPGK-CATN-26-28.bam | head -40 | awk '{print $18}'
+
+samtools view PRI-TJPGK-CATN-26-28.bam | head -40 | awk '{split($18, a, ":"); print a[3]}'
+
+samtools view PRI-TJPGK-CATN-26-28.bam | head -40 | awk '{split($18, a, ":"); if (length($10) > 0) print ((length($10)-a[3]) / length($10)) * 100 }'
+
 ```
+
+What does the above commands do? 
+
 
 ### Bam-filter - summarizing bam-filter statistics 
 

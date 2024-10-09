@@ -75,6 +75,8 @@ Lets view the output
 ```
 less -S bam-filter_stats.tsv
 ```
+Using nano or vim or like add a "sample" to the first line before reference, and seperate this with a tab.
+
 Explore key statistics using R, make a few plots of the values that you find interesting/important
 
 
